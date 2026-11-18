@@ -14,6 +14,7 @@ import { HistoryService } from '../history/history.service';
 import { HistoryReason } from '../history/entities/history.entity';
 import * as bcrypt from 'bcrypt';
 import { EmployeeType } from './entities/employee.entity';
+import type { Response } from 'express';
 
 @Controller('employee')
 export class EmployeeController {
@@ -29,6 +30,10 @@ export class EmployeeController {
       return [Site.ABE1, Site.ABE2, Site.TANA]; // pas de filtre
     }
 
+    if (userSite === Site.REGIONAL) {
+      return [Site.ABE1, Site.ABE2, Site.TANA, Site.MRU];
+    }
+
     if (userSite === Site.ANTSIRABE) {
       return [Site.ABE1, Site.ABE2];
     }
@@ -38,7 +43,7 @@ export class EmployeeController {
 
   @Get('confirm-archive/:id')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.PAYROLL, UserRole.HR_LEAD)
+  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.HR_LEAD)
   @Render('confirm-archive')
   async getEmployeeConfirmArchive(@Param('id') id: string, @Req() req: any) {
     const employee = await this.employeeService.findOne(id);
@@ -47,7 +52,7 @@ export class EmployeeController {
 
   @Post('confirm-archive/:id')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.PAYROLL, UserRole.HR_LEAD)
+  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.HR_LEAD)
   async getEmployeeConfirmArchivePost(@Param('id') id: string, @Req() req: any, @Res() res: express.Response, @Body() body: any) {
     const employee = await this.employeeService.archiveEmployee(id, body.DOR);
     await this.historyService.create({
@@ -60,7 +65,7 @@ export class EmployeeController {
 
   @Get('details/:id')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.MANAGER, UserRole.PAYROLL, UserRole.HR_LEAD, UserRole.PRODUCTION_MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.MANAGER, UserRole.PAYROLL, UserRole.HR_LEAD, UserRole.PRODUCTION_MANAGER, UserRole.HEAD_HR, UserRole.HR_MANAGER)
   @Render('employee')
   async getEmployee(@Param('id') id: string, @Req() req: any) {
     const employee = await this.employeeService.findOne(id);
@@ -95,7 +100,7 @@ export class EmployeeController {
 
   @Get('list')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.HR_LEAD, UserRole.MANAGER, UserRole.PAYROLL, UserRole.PRODUCTION_MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.HR_LEAD, UserRole.MANAGER, UserRole.PAYROLL, UserRole.PRODUCTION_MANAGER, UserRole.HEAD_HR, UserRole.HR_MANAGER)
   @Render('employee-list')
   async getMedicalService(
     @Req() req,
@@ -353,6 +358,14 @@ export class EmployeeController {
     return { title: "New Employee", employees, allowedSites, KEYS, error };
   }
 
+  @Get('api/my-team/:managerMatricule')
+  async getApiMyTeam(@Req() req: any, @Param('managerMatricule') matricule: string = '', @Query('search') search: string = '') {
+    const user = await this.userService.findOneByMatricule(matricule)
+    console.log("USER:", user)
+    const employees = await this.employeeService.getMyTeam(user, search);
+    return employees;
+  }
+
   @Get('my-team')
   @UseGuards(RolesGuard)
   @Roles(UserRole.SUPERADMIN, UserRole.MANAGER)
@@ -544,13 +557,33 @@ export class EmployeeController {
   }
 
   @Get(':matricule')
-  async findOne(@Param('matricule') matricule: string) {
-    const employee = await this.employeeService.getEmployeeWithBalances(matricule, new Date());
-    return employee.data[0];
+  async findOne(
+    @Param('matricule') matricule: string,
+    @Res() res: Response
+  ) {
+    const employee = await this.employeeService.findOneByMatricule(matricule);
+
+    if (!employee) {
+      return res.status(404).send({
+        message: "Employee not found"
+      });
+    }
+
+    const employeeWithBalance =
+      await this.employeeService.getEmployeeWithBalances(
+        employee.matricule,
+        new Date()
+      );
+
+    const emp = await this.employeeService.addUserData(
+      employeeWithBalance.data[0]
+    );
+
+    return res.status(200).send(emp);
   }
 
-  @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN)
+  // @UseGuards(RolesGuard)
+  // @Roles(UserRole.ADMIN, UserRole.SUPERADMIN)
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateEmployeeDto: UpdateEmployeeDto) {
     return this.employeeService.update(id, updateEmployeeDto);

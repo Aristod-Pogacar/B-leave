@@ -25,6 +25,10 @@ export class UserController {
       return [Site.ABE1, Site.ABE2, Site.ANTSIRABE, Site.TANA, Site.MADA]; // pas de filtre
     }
 
+    if (userSite === Site.REGIONAL) {
+      return [Site.ABE1, Site.ABE2, Site.ANTSIRABE, Site.TANA, Site.MADA, Site.MRU]; // pas de filtre
+    }
+
     if (userSite === Site.ANTSIRABE) {
       return [Site.ABE1, Site.ABE2, Site.ANTSIRABE];
     }
@@ -327,7 +331,7 @@ export class UserController {
   @Get('my-profil')
   @UseGuards(AuthGuard)
   @UseGuards(RolesGuard)
-  @Roles(UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.HR_LEAD, UserRole.MANAGER, UserRole.PAYROLL)
+  @Roles(UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.HR_LEAD, UserRole.MANAGER, UserRole.PAYROLL, UserRole.HEAD_HR, UserRole.HR_MANAGER)
   @Render('my-profil')
   async getMyProfile(@Req() req: any) {
     return {
@@ -358,7 +362,7 @@ export class UserController {
 
   @UseGuards(AuthGuard)
   @UseGuards(RolesGuard)
-  @Roles(UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.HR_LEAD, UserRole.MANAGER, UserRole.PAYROLL)
+  @Roles(UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.HR_LEAD, UserRole.MANAGER, UserRole.PAYROLL, UserRole.HEAD_HR, UserRole.HR_MANAGER)
   @Post('save-profile')
   async saveMyProfile(@Body() updateUserDto: UpdateUserDto, @Res() res: any, @Req() req: any) {
     const user = await this.userService.findOne(req.session.user.id);

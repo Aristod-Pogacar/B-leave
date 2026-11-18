@@ -130,7 +130,7 @@ import { CarriedForwardService } from './carried-forward/carried-forward.service
 
         synchronize: true,
 
-        logging: ['query', 'error', 'schema'],
+        // logging: ['query', 'error', 'schema'],
 
         // Timeout en millisecondes
         connectionTimeout: 60000, // 60 secondes pour se connecter

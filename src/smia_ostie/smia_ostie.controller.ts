@@ -18,7 +18,7 @@ export class SmiaOstieController {
 
   @Get('export')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.HR_LEAD)
+  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.HR_LEAD, UserRole.HEAD_HR, UserRole.HR_MANAGER)
   async export(
     @Res() res: any,
     @Req() req,
@@ -34,7 +34,7 @@ export class SmiaOstieController {
 
   @Get('list')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.HR_LEAD, UserRole.MANAGER, UserRole.PAYROLL)
+  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.HR_LEAD, UserRole.MANAGER, UserRole.PAYROLL, UserRole.HEAD_HR, UserRole.HR_MANAGER)
   @Render('medical-service')
   async getMedicalService(
     @Req() req,

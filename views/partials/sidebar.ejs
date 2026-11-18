@@ -120,7 +120,8 @@
                             </a>
                             <ul class="nxl-submenu">
                                 <li class="nxl-item"><a class="nxl-link" href="/permission2h/list">History</a></li>
-                                <% if(user.role=="SUPERADMIN" || user.role=="MANAGER" ) { %>
+                                <% if(user.role=="SUPERADMIN" || user.role=="MANAGER" || user.role=="ADMIN" ||
+                                    user.role=="PAYROLL" || user.role=="HR_LEAD" ) { %>
                                     <li class="nxl-item"><a class="nxl-link"
                                             href="/permission2h/approuve-permission-2h">Approval</a>
                                     </li>

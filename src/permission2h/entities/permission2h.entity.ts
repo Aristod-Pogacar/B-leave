@@ -46,12 +46,25 @@ export class Permission2h {
     @JoinColumn({ name: 'employee_matricule', referencedColumnName: 'matricule' })
     employee: Employee;
 
-    @Column({ type: 'date', nullable: true })
+    @Column({ type: 'datetime2', nullable: true })
+    hr_approved_date?: Date;
+
+    @ManyToOne(() => User, user => user.leaves)
+    @JoinColumn({ name: 'hr_approver_id' })
+    hr_approver?: User;
+
+    @Column({ type: Boolean, default: false })
+    hr_approuved: Boolean;
+
+    @Column({ type: 'datetime2', nullable: true })
     approved_date?: Date;
 
     @ManyToOne(() => User, user => user.leaves)
     @JoinColumn({ name: 'approver_id' })
     approver?: User;
+
+    @Column({ type: Boolean, default: false })
+    manager_approuved: Boolean;
 
     @Column({ default: LeaveStatus.PENDING })
     status: LeaveStatus;

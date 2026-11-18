@@ -18,6 +18,7 @@ import { EmployeeHistoryService } from '../../employee-history/employee-history.
 import { Holiday } from '../../holiday/entities/holiday.entity';
 import { HolidayService } from '../../holiday/holiday.service';
 import { CarriedForward } from '../../carried-forward/entities/carried-forward.entity';
+import { TaskService } from 'src/task/task.service';
 
 @Module({
   imports: [

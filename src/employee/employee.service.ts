@@ -17,6 +17,7 @@ import { EmployeeHistory } from '../employee-history/entities/employee-history.e
 import { HolidayService } from '../holiday/holiday.service';
 import { CarriedForward } from '../carried-forward/entities/carried-forward.entity';
 import { DataSource } from 'typeorm';
+import { UserService } from '../user/user.service';
 
 @Injectable()
 export class EmployeeService {
@@ -35,6 +36,7 @@ export class EmployeeService {
     private readonly cryptoService: CryptoService,
     private readonly holidayService: HolidayService,
     private readonly historyService: HistoryService,
+    // private readonly userService: UserService,
     private readonly dataSource: DataSource
   ) { }
 
@@ -250,18 +252,18 @@ export class EmployeeService {
   private getAllowedSites(userSite: string): string[] {
 
     if (userSite === Site.MADA) {
-      return [Site.ABE1, Site.ABE2, Site.TANA];
-    } else if (userSite === Site.ANTSIRABE) {
-      return [Site.ABE1, Site.ABE2];
-    } else if (userSite === Site.TANA) {
-      return [Site.TANA];
-    } else if (userSite === Site.ABE1) {
-      return [Site.ABE1];
-    } else if (userSite === Site.ABE2) {
-      return [Site.ABE2];
-    } else {
-      return [];
+      return [Site.ABE1, Site.ABE2, Site.TANA]; // pas de filtre
     }
+
+    if (userSite === Site.REGIONAL) {
+      return [Site.ABE1, Site.ABE2, Site.TANA, Site.MRU];
+    }
+
+    if (userSite === Site.ANTSIRABE) {
+      return [Site.ABE1, Site.ABE2];
+    }
+
+    return [userSite];
   }
 
   async getEmployeeBalanceAtDate(
@@ -478,6 +480,19 @@ export class EmployeeService {
       solde_restant:
         Number((restant + debut).toFixed(2)),
     };
+  }
+
+  async addUserData(employee: any) {
+    // const user = await this.userService.findOneByMatricule(employee.matricule)
+    const user = await this.userRepository.findOne({
+      where: {
+        employee: { matricule: employee.matricule }
+      }
+    })
+    console.log("USER:", user)
+    var emp = { ...employee, role: null }
+    if (user && (user.role == UserRole.MANAGER || user.role == UserRole.PRODUCTION_MANAGER || user.role == UserRole.HR_LEAD || user.role == UserRole.PAYROLL || user.role == UserRole.ADMIN)) emp = { ...employee, role: user.role }
+    return emp
   }
 
   async getEmployeeWithBalances(search: string, atDate: Date = new Date()) {

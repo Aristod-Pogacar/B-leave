@@ -56,7 +56,7 @@ export class AuthService {
                 email: process.env.SUPERADMIN_EMAIL,
                 role: UserRole.SUPERADMIN,
                 isSuperAdmin: true,
-                site: Site.MADA,
+                site: Site.REGIONAL,
             };
         }
         const user = await this.userRepo.findOne({
@@ -81,7 +81,7 @@ export class AuthService {
                 email: process.env.SUPERADMIN_EMAIL,
                 role: UserRole.SUPERADMIN,
                 isSuperAdmin: true,
-                site: Site.MADA,
+                site: Site.REGIONAL,
                 employee: {
                     name: 'Admin',
                     firstname: 'Super',

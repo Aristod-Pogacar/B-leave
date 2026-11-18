@@ -34,6 +34,10 @@ export class LeaveController {
       return [Site.ABE1, Site.ABE2, Site.TANA]; // pas de filtre
     }
 
+    if (userSite === Site.REGIONAL) {
+      return [Site.ABE1, Site.ABE2, Site.TANA, Site.MRU];
+    }
+
     if (userSite === Site.ANTSIRABE) {
       return [Site.ABE1, Site.ABE2];
     }
@@ -53,7 +57,7 @@ export class LeaveController {
 
   @Get('global-report/preview')
   @UseGuards(RolesGuard)
-  // @Roles(UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.PRODUCTION_MANAGER, UserRole.HR_LEAD)
+  @Roles(UserRole.SUPERADMIN, UserRole.PRODUCTION_MANAGER, UserRole.HR_LEAD, UserRole.HEAD_HR, UserRole.HR_MANAGER)
   async previewGlobalReport(
     @Query('startDate') startDate: string,
     @Query('endDate') endDate: string,
@@ -76,7 +80,7 @@ export class LeaveController {
 
   @Post('global-report')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.PRODUCTION_MANAGER, UserRole.HR_LEAD)
+  @Roles(UserRole.SUPERADMIN, UserRole.PRODUCTION_MANAGER, UserRole.HR_LEAD, UserRole.HEAD_HR, UserRole.HR_MANAGER)
   async postGlobalReport(@Body() body: any, @Res() res: express.Response) {
     const startDate = new Date(body.startDate);
     const endDate = new Date(body.endDate);
@@ -87,7 +91,7 @@ export class LeaveController {
 
   @Get('global-report')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.PRODUCTION_MANAGER, UserRole.HR_LEAD)
+  @Roles(UserRole.SUPERADMIN, UserRole.PRODUCTION_MANAGER, UserRole.HR_LEAD, UserRole.HEAD_HR, UserRole.HR_MANAGER)
   @Render('test2')
   async getGlobalReport(@Query() query: any, @Query() error?: string) {
     return { title: "Export global report", error: error ? error : null };
@@ -110,7 +114,7 @@ export class LeaveController {
 
   @Get('leave-history')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.PAYROLL, UserRole.MANAGER, UserRole.HR_LEAD, UserRole.PRODUCTION_MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.PAYROLL, UserRole.MANAGER, UserRole.HR_LEAD, UserRole.PRODUCTION_MANAGER, UserRole.HEAD_HR, UserRole.HR_MANAGER)
   @Render('leave-history')
   async leaveHistory(@Query() query: any, @Req() req: any) {
     const error = req.query.error;
@@ -120,7 +124,7 @@ export class LeaveController {
 
   @Get('permissions')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.SUPERADMIN, UserRole.MANAGER, UserRole.HR_LEAD, UserRole.ADMIN, UserRole.PAYROLL, UserRole.PRODUCTION_MANAGER)
+  @Roles(UserRole.SUPERADMIN, UserRole.MANAGER, UserRole.HR_LEAD, UserRole.ADMIN, UserRole.PAYROLL, UserRole.PRODUCTION_MANAGER, UserRole.HEAD_HR, UserRole.HR_MANAGER)
   @Render('permission-list')
   async getPermissions(
     @Req() req: any,
@@ -248,7 +252,7 @@ export class LeaveController {
 
   @Get('employee-leaves/paginate/:employeeId')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.PAYROLL, UserRole.MANAGER, UserRole.HR_LEAD, UserRole.PRODUCTION_MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.PAYROLL, UserRole.MANAGER, UserRole.HR_LEAD, UserRole.PRODUCTION_MANAGER, UserRole.HEAD_HR, UserRole.HR_MANAGER)
   async getEmployeeLeaves(@Param('employeeId') employeeId: string, @Query('skip') skip: number, @Query('take') take: number, @Query('startDate') startDate: string, @Query('endDate') endDate: string, @Query('status') status: string) {
     const st = new Date(startDate);
     const et = new Date(endDate);
@@ -257,14 +261,14 @@ export class LeaveController {
 
   @Get('employee-leaves/:employeeId/:month/:year')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.PAYROLL, UserRole.MANAGER, UserRole.PRODUCTION_MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.PAYROLL, UserRole.MANAGER, UserRole.PRODUCTION_MANAGER, UserRole.HEAD_HR, UserRole.HR_MANAGER)
   async getEmployeeLeavesByMonth(@Param('employeeId') employeeId: string, @Param('month') month: number, @Param('year') year: number) {
     return this.leaveService.getEmployeeLeavesByMonth(employeeId, month, year);
   }
 
   @Get('employee-leaves/:employeeId/:year')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.PAYROLL, UserRole.MANAGER, UserRole.PRODUCTION_MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.PAYROLL, UserRole.MANAGER, UserRole.PRODUCTION_MANAGER, UserRole.HEAD_HR, UserRole.HR_MANAGER)
   async getEmployeeLeavesByYear(@Param('employeeId') employeeId: string, @Param('year') year: number) {
     return this.leaveService.getEmployeeLeavesByYear(employeeId, year);
   }
@@ -435,7 +439,7 @@ export class LeaveController {
 
   @Get('leave-review')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.PAYROLL, UserRole.MANAGER, UserRole.PRODUCTION_MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.PAYROLL, UserRole.MANAGER, UserRole.PRODUCTION_MANAGER, UserRole.HEAD_HR, UserRole.HR_MANAGER)
   @Render('leave-review')
   async getLeaveReview() {
     const date = new Date();
@@ -568,7 +572,7 @@ export class LeaveController {
   }
 
   @UseGuards(RolesGuard)
-  @Roles(UserRole.SUPERADMIN, UserRole.PAYROLL, UserRole.MANAGER, UserRole.ADMIN, UserRole.HR_LEAD, UserRole.PRODUCTION_MANAGER)
+  @Roles(UserRole.SUPERADMIN, UserRole.PAYROLL, UserRole.MANAGER, UserRole.ADMIN, UserRole.HR_LEAD, UserRole.PRODUCTION_MANAGER, UserRole.HEAD_HR, UserRole.HR_MANAGER)
   @Get('export')
   @Render('export')
   async exportView(@Req() req: any) {
@@ -587,7 +591,7 @@ export class LeaveController {
   }
 
   @UseGuards(RolesGuard)
-  @Roles(UserRole.SUPERADMIN, UserRole.PAYROLL, UserRole.MANAGER, UserRole.ADMIN, UserRole.HR_LEAD, UserRole.PRODUCTION_MANAGER)
+  @Roles(UserRole.SUPERADMIN, UserRole.PAYROLL, UserRole.MANAGER, UserRole.ADMIN, UserRole.HR_LEAD, UserRole.PRODUCTION_MANAGER, UserRole.HEAD_HR, UserRole.HR_MANAGER)
   @Post('export-planning')
   async exportPlanningPost(
     @Body('startDate') startDate: Date,
@@ -625,7 +629,7 @@ export class LeaveController {
   }
 
   @UseGuards(RolesGuard)
-  @Roles(UserRole.SUPERADMIN, UserRole.PAYROLL, UserRole.MANAGER, UserRole.ADMIN, UserRole.HR_LEAD, UserRole.PRODUCTION_MANAGER)
+  @Roles(UserRole.SUPERADMIN, UserRole.PAYROLL, UserRole.MANAGER, UserRole.ADMIN, UserRole.HR_LEAD, UserRole.PRODUCTION_MANAGER, UserRole.HEAD_HR, UserRole.HR_MANAGER)
   @Get('export-employee-leaves')
   async exportEmployeeLeaves(
     @Query('employeeId') employeeId: string,
@@ -663,7 +667,7 @@ export class LeaveController {
   }
 
   @UseGuards(RolesGuard)
-  @Roles(UserRole.SUPERADMIN, UserRole.PAYROLL, UserRole.MANAGER, UserRole.ADMIN, UserRole.HR_LEAD, UserRole.PRODUCTION_MANAGER)
+  @Roles(UserRole.SUPERADMIN, UserRole.PAYROLL, UserRole.MANAGER, UserRole.ADMIN, UserRole.HR_LEAD, UserRole.PRODUCTION_MANAGER, UserRole.HEAD_HR, UserRole.HR_MANAGER)
   @Get('planning-view')
   @Render('leave-planning')
   async planningView(@Req() req: any) {
@@ -690,7 +694,7 @@ export class LeaveController {
   }
 
   @UseGuards(RolesGuard)
-  @Roles(UserRole.SUPERADMIN, UserRole.PAYROLL, UserRole.MANAGER, UserRole.ADMIN, UserRole.HR_LEAD, UserRole.PRODUCTION_MANAGER)
+  @Roles(UserRole.SUPERADMIN, UserRole.PAYROLL, UserRole.MANAGER, UserRole.ADMIN, UserRole.HR_LEAD, UserRole.PRODUCTION_MANAGER, UserRole.HEAD_HR, UserRole.HR_MANAGER)
   @Get('simulate-leave')
   @Render('simulate-leave')
   async simulateLeave() {

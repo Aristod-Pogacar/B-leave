@@ -10,27 +10,30 @@ import { HistoryReason } from '../history/entities/history.entity';
 import { HistoryService } from '../history/history.service';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Permission2hCreatedEvent } from '../notification/events/permission-created.event';
+import { UserService } from '../user/user.service';
+import { LeaveStatus } from 'src/leave/entities/leave.entity';
 
 @Controller('permission2h')
 export class Permission2hController {
   constructor(
     private readonly permission2hService: Permission2hService,
     private readonly historyService: HistoryService,
+    private readonly userService: UserService,
     private readonly eventEmitter: EventEmitter2,
   ) { }
 
   @Get('approuve-permission-2h')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.SUPERADMIN, UserRole.MANAGER, UserRole.PRODUCTION_MANAGER, UserRole.HR_LEAD, UserRole.ADMIN)
+  @Roles(UserRole.SUPERADMIN, UserRole.MANAGER, UserRole.PRODUCTION_MANAGER, UserRole.HR_LEAD, UserRole.ADMIN, UserRole.HEAD_HR, UserRole.HR_MANAGER, UserRole.PAYROLL)
   @Render('approuve-permission-2h')
   async approuveLeaves(@Req() req: any, @Query() error?: string) {
-    const permissions = await this.permission2hService.getNonApprouvedLeaves(req.session.user.employee.id);
+    const permissions = await this.permission2hService.getNonApprouvedLeaves(req.session.user.id);
     return { title: "Approuve Permission 2h", error: error ? error : null, permissions: permissions };
   }
 
   @Post('approve-permission-2h/:permissionId')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.SUPERADMIN, UserRole.MANAGER, UserRole.PRODUCTION_MANAGER, UserRole.HR_LEAD, UserRole.ADMIN)
+  @Roles(UserRole.SUPERADMIN, UserRole.MANAGER, UserRole.PRODUCTION_MANAGER, UserRole.HR_LEAD, UserRole.ADMIN, UserRole.PAYROLL)
   async approveLeave(@Param('permissionId') permissionId: string, @Res() res: Response, @Req() req: any) {
     const permission = await this.permission2hService.findOne(permissionId);
     if (!permission) {
@@ -47,7 +50,7 @@ export class Permission2hController {
 
   @Post('reject-permission-2h/:permissionId')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.SUPERADMIN, UserRole.MANAGER, UserRole.PRODUCTION_MANAGER, UserRole.HR_LEAD, UserRole.ADMIN)
+  @Roles(UserRole.SUPERADMIN, UserRole.MANAGER, UserRole.PRODUCTION_MANAGER, UserRole.HR_LEAD, UserRole.ADMIN, UserRole.PAYROLL)
   async rejectLeave(@Param('permissionId') permissionId: string, @Res() res: Response, @Req() req: any) {
     const permission = await this.permission2hService.findOne(permissionId);
     if (!permission) {
@@ -64,7 +67,7 @@ export class Permission2hController {
 
   @Get('export')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.PAYROLL, UserRole.MANAGER, UserRole.HR_LEAD, UserRole.PRODUCTION_MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.PAYROLL, UserRole.MANAGER, UserRole.HR_LEAD, UserRole.PRODUCTION_MANAGER, UserRole.HEAD_HR, UserRole.HR_MANAGER)
   async export(
     @Res() res: Response,
     @Req() req,
@@ -99,7 +102,7 @@ export class Permission2hController {
 
   @Get('list')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.PAYROLL, UserRole.MANAGER, UserRole.HR_LEAD, UserRole.PRODUCTION_MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.PAYROLL, UserRole.MANAGER, UserRole.HR_LEAD, UserRole.PRODUCTION_MANAGER, UserRole.HEAD_HR, UserRole.HR_MANAGER)
   @Render('permission-2h')
   async permission2h(
     @Req() req,
@@ -169,6 +172,61 @@ export class Permission2hController {
     return permission2h;
   }
 
+  @Get('requests/:managerMatricule')
+  async findRequests(
+    @Param('managerMatricule') managerMatricule: string,
+  ) {
+    const user = await this.userService.findOneByMatricule(managerMatricule)
+    const permission2h = await this.permission2hService.getNonApprouvedLeaves(user?.id, [LeaveStatus.APPROVED_BY_MANAGER])
+    return permission2h;
+  }
+
+  @Post('approuve/:id/:managerMatricule')
+  async approuve(
+    @Param('id') id: string,
+    @Param('managerMatricule') managerMatricule: string,
+    @Res() res: Response
+  ) {
+    const permission = await this.permission2hService.findOne(id);
+    if (!permission) {
+      return res.status(400).send({ message: "2h Permission not found" });
+    }
+    const user = await this.userService.findOneByMatricule(managerMatricule)
+    if (!user) {
+      return res.status(400).send({ message: "Approver not found" });
+    }
+    await this.permission2hService.approveLeave(id, user.id);
+    await this.historyService.create({
+      reason: HistoryReason.PERMISSION_2H,
+      message: "Permission 2h " + permission.date + " of " + permission.employee.name + " " + permission.employee.firstname + " approved by " + user.employee?.firstname + " " + user.employee?.name,
+      created_by: managerMatricule,
+    });
+    return res.status(200).send({ message: "2h Permission approved successfully" });
+  }
+
+  @Post('reject/:id/:managerMatricule')
+  async reject(
+    @Param('id') id: string,
+    @Param('managerMatricule') managerMatricule: string,
+    @Res() res: Response
+  ) {
+    const permission = await this.permission2hService.findOne(id);
+    if (!permission) {
+      return res.status(400).send({ message: "2h Permission not found" });
+    }
+    const user = await this.userService.findOneByMatricule(managerMatricule)
+    if (!user) {
+      return res.status(400).send({ message: "Approver not found" });
+    }
+    await this.permission2hService.rejectLeave(id, user.id);
+    await this.historyService.create({
+      reason: HistoryReason.PERMISSION_2H,
+      message: "Permission 2h " + permission.date + " of " + permission.employee.name + " " + permission.employee.firstname + " rejected by " + user.employee?.firstname + " " + user.employee?.name,
+      created_by: managerMatricule,
+    });
+    return res.status(200).send({ message: "2h Permission rejected successfully" });
+  }
+
   @Get()
   findAll() {
     return this.permission2hService.findAll();
@@ -193,6 +251,10 @@ export class Permission2hController {
 
     if (userSite === Site.MADA) {
       return [Site.ABE1, Site.ABE2, Site.TANA]; // pas de filtre
+    }
+
+    if (userSite === Site.REGIONAL) {
+      return [Site.ABE1, Site.ABE2, Site.TANA, Site.MRU];
     }
 
     if (userSite === Site.ANTSIRABE) {

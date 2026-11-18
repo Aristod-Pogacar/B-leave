@@ -30,7 +30,7 @@ export class WithdrawController {
 
   @UseGuards(AuthGuard)
   @UseGuards(RolesGuard)
-  @Roles(UserRole.SUPERADMIN, UserRole.HR_LEAD)
+  @Roles(UserRole.SUPERADMIN, UserRole.HR_LEAD, UserRole.PAYROLL, UserRole.HEAD_HR, UserRole.HR_MANAGER)
   @Get('request')
   @Render('withdraw-request')
   async findAllRequest(@Req() req: any, @Res() res: any) {

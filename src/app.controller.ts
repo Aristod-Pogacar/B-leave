@@ -43,6 +43,10 @@ export class AppController {
       return [Site.ABE1, Site.ABE2, Site.TANA]; // pas de filtre
     }
 
+    if (userSite === Site.REGIONAL) {
+      return [Site.ABE1, Site.ABE2, Site.TANA, Site.MRU];
+    }
+
     if (userSite === Site.ANTSIRABE) {
       return [Site.ABE1, Site.ABE2];
     }

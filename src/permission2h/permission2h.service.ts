@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Permission2h } from './entities/permission2h.entity';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Like, Repository } from 'typeorm';
+import { In, Like, Repository } from 'typeorm';
 import { CreatePermission2hDto } from './dto/create-permission2h.dto';
 import { UpdatePermission2hDto } from './dto/update-permission2h.dto';
 import { Employee } from '../employee/entities/employee.entity';
@@ -11,7 +11,7 @@ import { Response } from 'express';
 import * as nodemailer from 'nodemailer';
 import { UserService } from '../user/user.service';
 import { ConfigService } from '@nestjs/config';
-import { User, UserRole } from '../user/entities/user.entity';
+import { Site, User, UserRole } from '../user/entities/user.entity';
 import { LeaveStatus } from '../leave/entities/leave.entity';
 import { MailerService } from '@nestjs-modules/mailer';
 import { HistoryService } from '../history/history.service';
@@ -36,6 +36,23 @@ export class Permission2hService {
   ) {
   }
 
+  private getAllowedSites(userSite: string): string[] {
+
+    if (userSite === Site.MADA) {
+      return [Site.ABE1, Site.ABE2, Site.TANA]; // pas de filtre
+    }
+
+    if (userSite === Site.REGIONAL) {
+      return [Site.ABE1, Site.ABE2, Site.TANA, Site.MRU];
+    }
+
+    if (userSite === Site.ANTSIRABE) {
+      return [Site.ABE1, Site.ABE2];
+    }
+
+    return [userSite];
+  }
+
   // async sendEmail(employee: Employee) {
   //   return await envoyerEmail(employee);
   // }
@@ -55,6 +72,7 @@ export class Permission2hService {
   }
 
   async approveLeave(permissionId: string, userId: string) {
+    const date = new Date();
     const permission = await this.permission2hRepository.findOne({ where: { id: permissionId } });
     if (!permission) {
       throw new Error('Permission not found');
@@ -63,14 +81,69 @@ export class Permission2hService {
     if (!user) {
       throw new Error('User not found');
     }
-    permission.status = LeaveStatus.APPROVED;
-    permission.approver = user;
-    permission.approved_date = new Date();
+    if (permission.hr_approuved == false) {
+      if (user.role == UserRole.MANAGER) {
+        if (permission.manager_approuved == false) {
+          permission.manager_approuved = true
+          permission.approved_date = date
+          permission.status = LeaveStatus.APPROVED_BY_MANAGER;
+          permission.approver = user;
+        }
+      } else if (user.role == UserRole.ADMIN || user.role == UserRole.HR_LEAD || user.role == UserRole.PAYROLL) {
+        if (permission.manager_approuved == true) {
+          permission.hr_approuved = true
+          permission.hr_approved_date = date
+          permission.status = LeaveStatus.APPROVED;
+          permission.hr_approver = user;
+        }
+      }
+    }
     return this.permission2hRepository.save(permission);
   }
 
-  async getNonApprouvedLeaves(id: any) {
-    return this.permission2hRepository.find({ where: { employee: { manager: { id } }, status: LeaveStatus.PENDING }, relations: ['employee'], order: { date: 'ASC' } });
+  async getNonApprouvedLeaves(id: any, status: any = [LeaveStatus.APPROVED_BY_MANAGER, LeaveStatus.PENDING]) {
+    let permission: Permission2h[] = []
+    const user = await this.userService.findOne(id);
+    if (!user) return []
+    if (user.role == UserRole.MANAGER) {
+      // permission = await this.permission2hRepository.find({ where: { employee: { manager: { id } } }, relations: ['employee'], order: { date: 'ASC' } });
+      permission = await this.permission2hRepository.find({
+        where: {
+          employee: [{
+            manager: {
+              matricule: user.employee?.matricule
+            }
+          }, {
+            manager: {
+              manager: {
+                matricule: user.employee?.matricule
+              }
+            }
+          }],
+          status: LeaveStatus.PENDING
+        },
+        relations: ['employee'],
+        order: { date: 'ASC' }
+      });
+      // permission = await this.permission2hRepository.find({ where: { employee: { manager: { id } }, status: LeaveStatus.PENDING }, relations: ['employee'], order: { date: 'ASC' } });
+    } else {
+      console.log("SITE:", this.getAllowedSites(user.site))
+      // permission = await this.permission2hRepository.find({ where: { employee: { site: In([Site.ABE1, Site.ABE2]) }, status: In([LeaveStatus.APPROVED_BY_MANAGER, LeaveStatus.PENDING]) }, relations: ['employee'], order: { date: 'ASC' } });
+      permission = await this.permission2hRepository.find({
+        where: {
+          employee: {
+            site: In(this.getAllowedSites(user.site))
+          },
+          status: In(status)
+        },
+        order: {
+          date: 'ASC'
+        },
+        relations: ['employee']
+      });
+      // permission = await this.permission2hRepository.find({ where: { status: In[LeaveStatus.APPROVED_BY_MANAGER, LeaveStatus.PENDING] }, relations: ['employee'], order: { date: 'ASC' } });
+    }
+    return permission;
   }
 
   async paginatePermission2h(

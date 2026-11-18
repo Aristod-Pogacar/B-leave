@@ -5,13 +5,17 @@ import { CreateLeaveDto } from '../leave/dto/create-leave.dto';
 import { UpdateLeaveDto } from '../leave/dto/update-leave.dto';
 import { HistoryService } from '../../history/history.service';
 import { HistoryReason } from '../../history/entities/history.entity';
-import { WithdrawLeaveDto } from './dto/with-draw-leave.dto';
+import { UserService } from '../../user/user.service';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { LeaveApproveEvent } from 'src/notification/events/leave-approve.event';
 
 @Controller('api/leave')
 export class LeaveController {
   constructor(
     private readonly leaveService: LeaveService,
-    private readonly historyService: HistoryService
+    private readonly historyService: HistoryService,
+    private readonly userService: UserService,
+    private readonly eventEmitter: EventEmitter2,
   ) { }
 
   @Post()
@@ -24,13 +28,52 @@ export class LeaveController {
         created_by: leave.body.employee.matricule,
       });
     }
+
     return leave;
   }
 
-  // @Post('with-draw')
-  // async sendWithDrawRequest(@Body() dto: WithdrawLeaveDto) {
-  //   await this.leaveService.withDrawRequest(dto);
-  // }
+  @Get('pending/:matriculeManager')
+  async pendingLeaves(@Param('matriculeManager') matricule: string) {
+    const user = await this.userService.findOneByMatricule(matricule)
+    console.log("USER:", user)
+    const leaves = await this.leaveService.getNonApprouvedLeaves(user, ['Local_Leave_AMD', 'Indisponibilite_AMD', 'Permission_AMD']);
+    console.log("LEAVES:", leaves)
+    return leaves;
+  }
+
+  @Post('approve-leave/:leaveId/:managerMatricule')
+  async approveLeave(@Param('leaveId') leaveId: string, @Param('managerMatricule') managerMatricule: string, @Res() res: Response) {
+    const user = await this.userService.findOneByMatricule(managerMatricule)
+    if (!user) return res.status(400).send({ message: "une erreur est survenu" })
+    await this.leaveService.approveLeave(leaveId, managerMatricule);
+    const leave = await this.leaveService.findOne(leaveId);
+    if (leave) {
+      await this.historyService.create({
+        reason: HistoryReason.LEAVE,
+        message: "Leave approved by " + user.employee?.firstname + " " + user.employee?.name,
+        created_by: managerMatricule,
+      });
+      this.eventEmitter.emit(
+        'leave.approved',
+        new LeaveApproveEvent(leave.id, user.id),
+      );
+    }
+    return res.status(200).send({ message: "Leave approved successfully" });
+  }
+
+  @Post('reject-leave/:leaveId/:managerMatricule')
+  async rejectLeave(@Param('leaveId') leaveId: string, @Param('managerMatricule') managerMatricule: string, @Res() res: Response) {
+    const user = await this.userService.findOneByMatricule(managerMatricule)
+    if (!user) return res.status(400).send({ message: "une erreur est survenu" })
+    await this.leaveService.rejectLeave(leaveId, managerMatricule);
+    await this.historyService.create({
+      reason: HistoryReason.LEAVE,
+      message: "Leave rejected by " + user.employee?.firstname + " " + user.employee?.name,
+      created_by: managerMatricule,
+    });
+    return res.status(200).send({ message: "Leave rejected successfully." });
+  }
+
 
   @Get('history/:matricule')
   async findAllHistory(@Param('matricule') matricule: string) {
@@ -45,7 +88,7 @@ export class LeaveController {
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.leaveService.findOne(+id);
+    return this.leaveService.findOne(id);
   }
 
   @Patch(':id')

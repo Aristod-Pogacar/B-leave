@@ -12,6 +12,8 @@ export enum UserRole {
     // HEAD_HR = 'HEAD_HR',
     MANAGER = 'MANAGER',
     PAYROLL = 'PAYROLL',
+    HR_MANAGER = 'HR_MANAGER',
+    HEAD_HR = 'HEAD_HR',
     SUPERADMIN = 'SUPERADMIN',
     PRODUCTION_MANAGER = 'PRODUCTION_MANAGER',
     // IT_MANAGER = 'IT_MANAGER'
@@ -23,6 +25,8 @@ export enum Site {
     ANTSIRABE = 'ANTSIRABE',
     TANA = 'TANA',
     MADA = 'MADA',
+    MRU = 'MRU',
+    REGIONAL = 'REGIONAL',
 }
 
 @Entity()

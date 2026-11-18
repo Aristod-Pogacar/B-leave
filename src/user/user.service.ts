@@ -54,19 +54,20 @@ export class UserService {
   }
 
   private getAllowedSites(userSite: string): string[] {
+
     if (userSite === Site.MADA) {
-      return [Site.ABE1, Site.ABE2, Site.TANA];
-    } else if (userSite === Site.ANTSIRABE) {
-      return [Site.ABE1, Site.ABE2];
-    } else if (userSite === Site.TANA) {
-      return [Site.TANA];
-    } else if (userSite === Site.ABE1) {
-      return [Site.ABE1];
-    } else if (userSite === Site.ABE2) {
-      return [Site.ABE2];
-    } else {
-      return [];
+      return [Site.ABE1, Site.ABE2, Site.TANA]; // pas de filtre
     }
+
+    if (userSite === Site.REGIONAL) {
+      return [Site.ABE1, Site.ABE2, Site.TANA, Site.MRU];
+    }
+
+    if (userSite === Site.ANTSIRABE) {
+      return [Site.ABE1, Site.ABE2];
+    }
+
+    return [userSite];
   }
 
   async findAllManagers(site: any) {
@@ -209,7 +210,7 @@ export class UserService {
   }
 
   async findOneByMatricule(matricule: string) {
-    return await this.userRepo.findOne({ where: { employee: { matricule } } });
+    return await this.userRepo.findOne({ where: { employee: { matricule } }, relations: ['employee'] });
   }
 
   async findPayrollUser(role: UserRole, site: string) {

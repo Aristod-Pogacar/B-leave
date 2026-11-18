@@ -14,7 +14,7 @@ export class MedicalServiceController {
 
   @Get('list')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.PAYROLL, UserRole.HR_LEAD)
+  @Roles(UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.PAYROLL, UserRole.HR_LEAD, UserRole.HEAD_HR, UserRole.HR_MANAGER)
   @Render('medical-service-setting')
   async getMedicalService(@Req() req, @Query('search') search: string = '', @Query('page') page: number = 1) {
     const limit = 20;

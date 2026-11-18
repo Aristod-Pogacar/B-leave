@@ -112,7 +112,8 @@
                                                             <tbody>
                                                                 <% data.forEach(d=> {
                                                                     var leaveTypeClass = "";
-                                                                    if (d.status === "pending") {
+                                                                    if (d.status === "pending" || d.status ===
+                                                                    "approved_by_manager") {
                                                                     leaveTypeClass = "bg-soft-primary text-primary";
                                                                     } else if (d.status === "approved") {
                                                                     leaveTypeClass = "bg-soft-success text-success";

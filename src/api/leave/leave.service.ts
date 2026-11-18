@@ -3,7 +3,7 @@ import { CreateLeaveDto } from './dto/create-leave.dto';
 import { UpdateLeaveDto } from './dto/update-leave.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Response } from 'express';
-import { Between, In, LessThanOrEqual, MoreThanOrEqual, Repository } from 'typeorm';
+import { Between, In, IsNull, LessThanOrEqual, MoreThanOrEqual, Repository } from 'typeorm';
 import { Employee } from '../../employee/entities/employee.entity';
 import { Leave, LeaveStatus, WithdrawStatus } from '../../leave/entities/leave.entity';
 import { MailerService } from '@nestjs-modules/mailer';
@@ -12,6 +12,7 @@ import { EmployeeService } from '../../employee/employee.service';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { LeaveCreatedEvent } from '../../notification/events/leave-created.event';
 import { UserService } from '../../user/user.service';
+import { UserRole } from 'src/user/entities/user.entity';
 
 @Injectable()
 export class LeaveService {
@@ -53,6 +54,191 @@ export class LeaveService {
 
     return leaves;
   }
+
+  async getNonApprouvedLeaves(
+    user: any,
+    typeLeaves: string[] = ['Local_Leave_AMD', 'Indisponibilite_AMD']
+  ) {
+    var leaves: Leave[];
+
+    const today = new Date();
+
+    if (user.role === UserRole.PAYROLL || user.role === UserRole.ADMIN) {
+      leaves = await this.leaveRepository.find({
+        where: {
+          employee: {
+            is_active: true,
+            is_deleted: false
+          },
+          status: LeaveStatus.APPROVED_BY_MANAGER,
+          approver1: IsNull(),
+          leave_type: In(typeLeaves)
+        },
+        relations: [
+          'employee',
+          'employee.manager',
+          'employee.manager.manager'
+        ],
+        order: { created_at: 'ASC' }
+      });
+
+      return leaves.filter(leave => {
+        const start = new Date(leave.start_date);
+
+        const daysBefore = Math.ceil(
+          (start.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+        );
+
+        return daysBefore <= 1;
+      });
+    } else if (user.role === UserRole.HR_LEAD) {
+      leaves = await this.leaveRepository.find({
+        where: {
+          employee: {
+            is_active: true,
+            is_deleted: false
+          },
+          status: LeaveStatus.PENDING,
+          leave_type: In(typeLeaves)
+        },
+        relations: [
+          'employee',
+          'employee.manager',
+          'employee.manager.manager'
+        ],
+        order: { created_at: 'ASC' }
+      });
+
+      return leaves.filter(leave => {
+        const start = new Date(leave.start_date);
+
+        const daysBefore = Math.ceil(
+          (start.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+        );
+
+        return daysBefore <= 1;
+      });
+    } else if (user.role === UserRole.PRODUCTION_MANAGER) {
+      leaves = await this.leaveRepository.find({
+        where: {
+          employee: {
+            is_active: true,
+            is_deleted: false
+          },
+          status: LeaveStatus.PENDING,
+          leave_type: In(typeLeaves)
+        },
+        relations: [
+          'employee',
+          'employee.manager',
+          'employee.manager.manager'
+        ],
+        order: { created_at: 'ASC' }
+      });
+
+      return leaves.filter(leave => {
+        const start = new Date(leave.start_date);
+
+        const daysBefore = Math.ceil(
+          (start.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+        );
+
+        return daysBefore <= 3;
+      });
+    } else if (user.role === UserRole.SUPERADMIN) {
+      leaves = await this.leaveRepository.find({
+        where: {
+          employee: {
+            is_active: true,
+            is_deleted: false
+          },
+          status: LeaveStatus.PENDING,
+          leave_type: In(typeLeaves)
+        },
+        relations: [
+          'employee',
+          'employee.manager',
+          'employee.manager.manager'
+        ],
+        order: { created_at: 'ASC' }
+      });
+      return leaves
+    } else {
+      const employee = await this.employeeRepository.findOne({
+        where: { user: { id: user.id } },
+        relations: ['manager', 'user']
+      });
+
+      if (!employee) return [];
+
+      leaves = await this.leaveRepository.find({
+        where: {
+          employee: {
+            manager: [
+              { id: employee.id },
+              { manager: { id: employee.id } }
+            ],
+            is_active: true,
+            is_deleted: false
+          },
+          status: LeaveStatus.PENDING,
+          leave_type: In(typeLeaves)
+        },
+        relations: [
+          'employee',
+          'employee.manager',
+          'employee.manager.manager'
+        ],
+        order: { created_at: 'ASC' }
+      });
+
+      return leaves.filter(leave => {
+        const start = new Date(leave.start_date);
+
+        const daysBefore = Math.ceil(
+          (start.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+        );
+
+        // Manager direct
+        if (leave.employee.manager?.id === employee.id) {
+          return true;
+        }
+
+        // Manager N+2
+        if (leave.employee.manager?.manager?.id === employee.id) {
+          return daysBefore <= 5;
+        }
+
+        return false;
+      });
+    }
+  }
+
+  async approveLeave(leaveId: string, approuverMatricule: string) {
+    const user = await this.userService.findOneByMatricule(approuverMatricule);
+    const leave = await this.leaveRepository.findOne({ where: { id: leaveId } });
+    if (!leave) {
+      throw new NotFoundException('Leave not found');
+    }
+    if (user?.role == UserRole.MANAGER || user?.role == UserRole.PRODUCTION_MANAGER) { leave.approver = user; leave.status = LeaveStatus.APPROVED_BY_MANAGER; }
+    if (user?.role == UserRole.ADMIN || user?.role == UserRole.PAYROLL) { leave.approver1 = user; leave.status = LeaveStatus.APPROVED; }
+
+    leave.approved_date = new Date();
+    return this.leaveRepository.save(leave);
+  }
+
+  async rejectLeave(leaveId: string, approuverMatricule: string) {
+    const user = await this.userService.findOneByMatricule(approuverMatricule);
+    const leave = await this.leaveRepository.findOne({ where: { id: leaveId } });
+    if (!leave) {
+      throw new NotFoundException('Leave not found');
+    }
+    leave.approver = user;
+    leave.approved_date = new Date();
+    leave.status = LeaveStatus.REJECTED;
+    return this.leaveRepository.save(leave);
+  }
+
 
   async create(createLeaveDto: CreateLeaveDto, res: any) {
 
@@ -205,8 +391,8 @@ export class LeaveService {
     return `This action returns all leave`;
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} leave`;
+  async findOne(id: string) {
+    return await this.leaveRepository.findOne({ where: { id }, relations: ['employee'] });
   }
 
   update(id: number, updateLeaveDto: UpdateLeaveDto) {
