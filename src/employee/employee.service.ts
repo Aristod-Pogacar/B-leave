@@ -1116,6 +1116,7 @@ export class EmployeeService {
       const rows: any[] = XLSX.utils.sheet_to_json(worksheet);
       const filtered = rows.map(row => ({
         type: row['Type'],
+        employee_categorie: row['Category'],
         departement: row['Dept'],
         section: row['Sect'],
         line: row['Line'],
@@ -1148,6 +1149,7 @@ export class EmployeeService {
           .orUpdate(
             [
               'type',
+              'employee_categorie',
               'departement',
               'section',
               'line',
@@ -1205,6 +1207,7 @@ export class EmployeeService {
 
       employees.push({
         type: row.getCell(headerMap['type']).value?.toString(),
+        employee_categorie: row.getCell(headerMap['category']).value?.toString(),
         departement: row.getCell(headerMap['dept']).value?.toString(),
         section: row.getCell(headerMap['sect']).value?.toString(),
         line: row.getCell(headerMap['line']).value?.toString(),
@@ -1230,6 +1233,7 @@ export class EmployeeService {
       .orUpdate(
         [
           'type',
+          'employee_categorie',
           'departement',
           'section',
           'line',

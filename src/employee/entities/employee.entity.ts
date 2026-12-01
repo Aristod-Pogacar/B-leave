@@ -62,6 +62,9 @@ export class Employee {
     @Column()
     type!: string;
 
+    @Column({ nullable: true })
+    employee_categorie?: string;
+
     @Column({ default: false })
     is_deleted!: boolean;
 

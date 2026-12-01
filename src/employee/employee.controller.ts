@@ -15,6 +15,7 @@ import { HistoryReason } from '../history/entities/history.entity';
 import * as bcrypt from 'bcrypt';
 import { EmployeeType } from './entities/employee.entity';
 import type { Response } from 'express';
+import { CertificateRequestDto } from './dto/certificate-request.dto';
 
 @Controller('employee')
 export class EmployeeController {
@@ -580,6 +581,47 @@ export class EmployeeController {
     );
 
     return res.status(200).send(emp);
+  }
+
+  // @Post('certificate-request')
+  // certificateRequest(@Body('matricule') matricule: string, @Body('site') site: string, @Body('employee_name') employee_name: String, @Body('employee_classification') classification: String, @Body('employee_job_title') job_post: String, @Body('contract_start_date') contract_start_date: Date, @Body('contract_end_date') DOE: Date, @Body('contrat_type') contrat_type: String) {
+  //   const bd = { matricule: matricule, site: site, classification: classification, job_post: job_post, DOE: DOE, contrat_type: contrat_type }
+  //   console.log("BODY:", bd);
+  //   return bd
+  // }
+
+  @Post('advance-request')
+  advanceRequest(@Body() body: any) {
+    console.log("BODY:", body);
+    return body
+  }
+
+  @Post('certificate-request')
+  certificateRequest(@Body() body: CertificateRequestDto) {
+    console.log("BODY:", body);
+    return body
+  }
+
+  getRandomBoolean() {
+    return Math.random() < 0.5;
+  }
+
+  @Post('advance/elligibility')
+  advanceElligibility(@Body() body: any) {
+    console.log("BODY:", body);
+    var amount = 60000
+    if (body.advanceType == 'Avance sakafo') amount = 60000
+    if (body.advanceType == 'Avance quinzaine') amount = 40000
+    const elligible = this.getRandomBoolean()
+    console.log("ELLIGIBILITY:", elligible);
+
+    var response
+    if (elligible) {
+      response = { elligibility: true, amount: amount }
+    } else {
+      response = { elligibility: false, reason: "AVANCE BANCAIRE" }
+    }
+    return response
   }
 
   // @UseGuards(RolesGuard)
