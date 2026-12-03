@@ -30,6 +30,7 @@ import { Withdraw } from '../withdraw/entities/withdraw.entity';
 import { WithdrawService } from '../withdraw/withdraw.service';
 import { CarriedForwardService } from '../carried-forward/carried-forward.service';
 import { CarriedForward } from '../carried-forward/entities/carried-forward.entity';
+import { HttpModule } from '@nestjs/axios';
 
 @Module({
   imports: [
@@ -54,7 +55,7 @@ import { CarriedForward } from '../carried-forward/entities/carried-forward.enti
         },
       }),
     }),
-
+    HttpModule,
     TypeOrmModule.forFeature([Leave, Employee, ManagerAssignation, User, History, Task, SmiaOstie, Permission2h, EmployeeHistory, Holiday, Withdraw, CarriedForward]),
   ],
   controllers: [LeaveController],

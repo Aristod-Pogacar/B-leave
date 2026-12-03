@@ -26,6 +26,7 @@ import { SmiaOstie } from "../smia_ostie/entities/smia_ostie.entity";
 import { SmiaOstieService } from "../smia_ostie/smia_ostie.service";
 import { CarriedForwardService } from "../carried-forward/carried-forward.service";
 import { CarriedForward } from "../carried-forward/entities/carried-forward.entity";
+import { HttpModule } from "@nestjs/axios";
 
 @Module({
 
@@ -43,6 +44,7 @@ import { CarriedForward } from "../carried-forward/entities/carried-forward.enti
       SmiaOstie,
       CarriedForward
     ]),
+    HttpModule
   ],
 
   controllers: [

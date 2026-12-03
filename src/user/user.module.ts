@@ -17,11 +17,13 @@ import { CryptoService } from '../crypto/crypto.service';
 import { HolidayService } from '../holiday/holiday.service';
 import { Holiday } from '../holiday/entities/holiday.entity';
 import { CarriedForward } from '../carried-forward/entities/carried-forward.entity';
+import { HttpModule, HttpService } from '@nestjs/axios';
+import { EmployeeModule } from 'src/employee/employee.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([User, Employee, Leave, History, EmployeeHistory, Holiday, CarriedForward])],
+  imports: [TypeOrmModule.forFeature([User, Employee, Leave, History, EmployeeHistory, Holiday, CarriedForward]), EmployeeModule, HttpModule],
   controllers: [UserController],
-  providers: [UserService, AuthService, MailService, JwtService, HistoryService, EmployeeService, EmployeeHistoryService, CryptoService, HolidayService],
-  exports: [UserService, AuthService, MailService, JwtService, TypeOrmModule, HistoryService, EmployeeService, EmployeeHistoryService, CryptoService, HolidayService],
+  providers: [UserService, AuthService, MailService, JwtService, HistoryService, EmployeeHistoryService, CryptoService, HolidayService],
+  exports: [UserService, AuthService, MailService, JwtService, TypeOrmModule, HistoryService, EmployeeHistoryService, CryptoService, HolidayService],
 })
 export class UserModule { }

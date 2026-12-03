@@ -16,6 +16,7 @@ import { LeaveStatus } from '../leave/entities/leave.entity';
 import { MailerService } from '@nestjs-modules/mailer';
 import { HistoryService } from '../history/history.service';
 import { HistoryReason } from '../history/entities/history.entity';
+import { EmployeeService } from 'src/employee/employee.service';
 
 const ExcelJS = require('exceljs');
 
@@ -24,8 +25,6 @@ export class Permission2hService {
 
   constructor(
     private readonly userService: UserService,
-    @InjectRepository(Employee)
-    private employeeRepository: Repository<Employee>,
     @InjectRepository(Permission2h)
     private permission2hRepository: Repository<Permission2h>,
     // @InjectRepository(Payroll)
@@ -33,6 +32,7 @@ export class Permission2hService {
     private readonly configService: ConfigService,
     private readonly mailerService: MailerService,
     private readonly historyService: HistoryService,
+    private readonly employeeService: EmployeeService,
   ) {
   }
 
@@ -301,11 +301,7 @@ export class Permission2hService {
   }
 
   async create(dto: CreatePermission2hDto) {
-    // 1. Récupérer l'employé correspondant au matricule
-    const employee = await this.employeeRepository.findOne({
-      where: { matricule: dto.employee },
-      relations: ['manager']
-    });
+    const employee = await this.employeeService.findOneByMatricule(dto.employee);
 
     if (!employee) {
       throw new Error(`Employee with matricule ${dto.employee} not found`);
@@ -522,9 +518,7 @@ export class Permission2hService {
     }
 
     // 2. S'il y a un employee dans le DTO → charger la relation
-    let employee = await this.employeeRepository.findOne({
-      where: { matricule: dto.employee },
-    });
+    let employee = await this.employeeService.findOneByMatricule(dto.employee)
 
     if (!employee) {
       throw new Error(

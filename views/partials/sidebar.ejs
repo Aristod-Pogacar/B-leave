@@ -239,6 +239,10 @@
                                 user.role=="HEAD_HR" ) { %>
                                 <li class="nxl-item"><a class="nxl-link" href="/user/new-user">New user</a></li>
                                 <% } %>
+                                    <% if(user.role=="SUPERADMIN" ) { %>
+                                        <li class="nxl-item"><a class="nxl-link"
+                                                href="/superadmin/security-accounts">Security accounts</a></li>
+                                        <% } %>
                         </ul>
                         <% } %>
                     </li>

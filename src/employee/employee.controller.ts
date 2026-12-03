@@ -175,9 +175,12 @@ export class EmployeeController {
 
       // 🎯 Sélectionner uniquement certains champs
       const filtered = rows.map(row => ({
-        matricule: row['matricule'],
-        app_password: row['app_password'],
-        onehr_password: row['onehr_password']
+        // matricule: row['matricule'],
+        // app_password: row['app_password'],
+        // onehr_password: row['onehr_password']
+        matricule: "" + row['Emp Id'],
+        app_password: "" + row['App password'],
+        onehr_password: "" + row['Onehr password']
       }));
 
       // ❗ ignorer lignes vides
@@ -244,9 +247,12 @@ export class EmployeeController {
 
       // 🎯 Sélectionner uniquement certains champs
       const filtered2 = rows.map(row => ({
-        matricule: row['matricule'],
-        app_password: row['app_password'],
-        onehr_password: row['onehr_password']
+        matricule: "" + row['Emp Id'],
+        app_password: "" + row['App password'],
+        onehr_password: "" + row['Onehr password']
+        // matricule: row['matricule'],
+        // app_password: row['app_password'],
+        // onehr_password: row['onehr_password']
       }));
 
       // ❗ ignorer lignes vides
@@ -492,7 +498,7 @@ export class EmployeeController {
             user.email = data.email;
             user.role = data.role as UserRole;
             user.employee = employee;
-            user.site = employee.site as Site;
+            // user.site = employee.site as Site;
             const hashedPassword = await bcrypt.hash(data.matricule, salt);
             user.password = hashedPassword;
             await this.userService.save(user);
@@ -589,6 +595,11 @@ export class EmployeeController {
   //   console.log("BODY:", bd);
   //   return bd
   // }
+
+  @Post('synchronize')
+  async synchronize() {
+    return this.employeeService.importEmployees();
+  }
 
   @Post('advance-request')
   advanceRequest(@Body() body: any) {

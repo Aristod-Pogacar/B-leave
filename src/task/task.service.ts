@@ -24,10 +24,6 @@ export class TaskService {
     private readonly userService: UserService,
     private cryptoService: CryptoService,
     private readonly historyService: HistoryService,
-    @InjectRepository(Employee)
-    private readonly employeeRepo: Repository<Employee>,
-    @InjectRepository(Leave)
-    private readonly leaveRepo: Repository<Leave>,
 
   ) { }
 

@@ -12,6 +12,10 @@ import { AuthGuard } from './auth/auth.guard';
 import { I18n, I18nContext } from 'nestjs-i18n';
 import { LeaveService } from './leave/leave.service';
 import { SmiaOstieService } from './smia_ostie/smia_ostie.service';
+import { HistoryReason } from './history/entities/history.entity';
+import * as bcrypt from 'bcrypt';
+import { HistoryService } from './history/history.service';
+import { ApiAuthGuard } from './auth/api-auth.guard';
 
 @Controller()
 export class AppController {
@@ -22,6 +26,7 @@ export class AppController {
     private readonly employeeService: EmployeeService,
     private readonly leaveService: LeaveService,
     private readonly smiaOstieService: SmiaOstieService,
+    private readonly historyService: HistoryService,
   ) { }
 
   obtenirDateReference = () => {
@@ -125,6 +130,111 @@ export class AppController {
       return res.redirect('/');
     }
     return { t: (key: string) => i18n.t(key), title: 'Login' };
+  }
+
+  private getAllowedSitesForNewUsers(userSite: string): string[] {
+
+    if (userSite === Site.MADA) {
+      return [Site.ABE1, Site.ABE2, Site.ANTSIRABE, Site.TANA, Site.MADA]; // pas de filtre
+    }
+
+    if (userSite === Site.REGIONAL) {
+      return [Site.ABE1, Site.ABE2, Site.ANTSIRABE, Site.TANA, Site.MADA, Site.MRU]; // pas de filtre
+    }
+
+    if (userSite === Site.ANTSIRABE) {
+      return [Site.ABE1, Site.ABE2, Site.ANTSIRABE];
+    }
+
+    return [userSite];
+  }
+
+  private enumAllowed(userSite: string): (keyof typeof Site)[] {
+    let values: Site[] = [];
+
+    // 1. On définit d'abord les VALEURS autorisées
+    if (userSite === Site.MADA) {
+      values = [Site.ABE1, Site.ABE2, Site.ANTSIRABE, Site.TANA, Site.MADA];
+    } else if (userSite === Site.ANTSIRABE) {
+      values = [Site.ABE1, Site.ABE2, Site.ANTSIRABE];
+    } else {
+      values = [userSite as Site];
+    }
+
+    // 2. On transforme ces valeurs en CLES (le nom de l'enum)
+    return values.map(val => {
+      // On cherche la clé dans l'objet Site qui possède cette valeur
+      const key = (Object.keys(Site) as (keyof typeof Site)[]).find(
+        k => Site[k] === val
+      );
+      return key!; // Le '!' indique à TS qu'on est sûr de trouver la clé
+    });
+  }
+
+  @UseGuards(ApiAuthGuard)
+  @Post('api/edit-password')
+  async saveMyPassword(@Body() body: { actualPassword: string, newPassword: string, confirmPassword: string }, @Res() res: express.Response, @Req() req: any) {
+    console.log("EDIT PASSWORD:", body);
+
+    if (!req.session.user) return res.status(404).send({ message: "User not found" });
+    const user = await this.userService.findOne(req.session.user.id);
+    if (!user) {
+      return res.status(404).send({ message: "User not found" });
+    }
+    // console.log("BODY", body);
+    if (body.newPassword != body.confirmPassword) {
+      return res.status(400).send({ message: "New password and confirm password do not match" });
+    }
+    const match = await bcrypt.compare(body.actualPassword, user.password);
+    if (!match) {
+      return res.status(400).send({ message: "Actual password do not match" });
+    }
+    await this.userService.updatePassword(req.session.user.id, body);
+    await this.historyService.create({
+      reason: HistoryReason.USER,
+      message: "Password changed for " + user.employee?.firstname + " " + user.employee?.name + " by " + req.session.user.employee?.firstname + " " + req.session.user.employee?.name,
+      created_by: req.session.user.employee?.matricule,
+    });
+    return res.status(200).send({ message: "Password updated successfully" });
+  }
+
+  @Post('api/register')
+  async registerApi(@Body() body, @Res() res: express.Response) {
+    console.log("BODY:", body);
+    const userTest = await this.userService.findOneByMatricule(body.matricule)
+    if (userTest) return res.status(400).send({ message: "User with the same matricule already exists." });
+    const user = await this.userService.createEmployee(body)
+    return res.status(200).send(user);
+  }
+
+  @Post('api/login')
+  async loginApi(@I18n() i18n: I18nContext, @Body() body, @Req() req: any, @Res() res: express.Response) {
+    console.log("API LOGIN:", body);
+
+    const user = await this.authService.validateUser(
+      body.email,
+      body.password,
+    );
+
+    if (!user) {
+      const message = 'Invalid credentials'
+      console.log("message:", message);
+      // return res.render('login', { error: 'Invalid credentials', t: (key: string) => i18n.t(key), title: 'Login' });
+      return res.status(400).send({ error: message });
+    }
+
+    req.session.user = user;
+    const message = `User ${user.employee?.firstname} logged on`
+    console.log("message:", message);
+
+    return res.status(200).send(req.session);
+  }
+
+  @UseGuards(AuthGuard)
+  @Post('api/logout')
+  async logoutApi(@Req() req: any, @Res() res: express.Response) {
+    req.session.destroy();
+    return res.status(200).send({ message: "User logged out." });
   }
 
   @Post('login')

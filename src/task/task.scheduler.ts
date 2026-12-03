@@ -24,10 +24,6 @@ export class TaskScheduler {
     private readonly employeeService: EmployeeService,
     private readonly notificationService: NotificationService,
     private readonly mailerService: MailerService,
-    // @InjectRepository(Employee)
-    // private readonly employeeRepo: Repository<Employee>,
-    // @InjectRepository(Leave)
-    // private readonly leaveRepo: Repository<Leave>,
   ) { }
 
   // @Cron('0 0 16 * * *') // tous les jours à 16h

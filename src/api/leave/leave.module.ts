@@ -19,6 +19,7 @@ import { Holiday } from '../../holiday/entities/holiday.entity';
 import { HolidayService } from '../../holiday/holiday.service';
 import { CarriedForward } from '../../carried-forward/entities/carried-forward.entity';
 import { TaskService } from 'src/task/task.service';
+import { HttpModule } from '@nestjs/axios';
 
 @Module({
   imports: [
@@ -43,7 +44,9 @@ import { TaskService } from 'src/task/task.service';
         },
       }),
     }),
-    TypeOrmModule.forFeature([Leave, Employee, History, User, EmployeeHistory, Holiday, CarriedForward])],
+    TypeOrmModule.forFeature([Leave, Employee, History, User, EmployeeHistory, Holiday, CarriedForward]),
+    HttpModule
+  ],
   controllers: [LeaveController],
   providers: [LeaveService, CryptoService, HistoryService, EmployeeService, UserService, JwtService, EmployeeHistoryService, HolidayService],
   exports: [LeaveService, TypeOrmModule, CryptoService, HistoryService, EmployeeService, UserService, JwtService, EmployeeHistoryService, HolidayService],

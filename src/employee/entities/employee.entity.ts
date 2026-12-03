@@ -11,6 +11,38 @@ export enum EmployeeType {
     IND = 'Indirect',
     DNM = 'Direct Non Machinist',
 }
+export interface ExternalEmployee {
+    Contract?: {
+        idContract?: number;
+        idPers?: number;
+        matricule?: string | number;
+        type?: string | null;
+        categories?: string | null;
+        salaire?: number | null;
+    };
+
+    InfoFacotry?: {
+        idFactory?: number;
+        idPers?: number;
+        matricule?: string | number;
+        departement?: string | null;
+        fonction?: string | null;
+        date_debut?: string | null;
+        date_fin?: string | null;
+        ligne?: string | null;
+        site?: string | null;
+        type_contrat?: string | null;
+    };
+
+    perssonel?: {
+        id?: number;
+        nom?: string | null;
+        prenom?: string | null;
+        sexe?: string | null;
+        status?: string | null;
+        exited_at?: string | null;
+    };
+}
 
 @Entity('employees')
 export class Employee {
@@ -61,6 +93,9 @@ export class Employee {
 
     @Column()
     type!: string;
+
+    @Column({ default: "CDI" })
+    contract_type!: string;
 
     @Column({ nullable: true })
     employee_categorie?: string;

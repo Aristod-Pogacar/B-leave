@@ -63,8 +63,8 @@ export class HolidayController {
     const holiday_details = await this.holidayService.findOne(id);
     await this.historyService.create({
       reason: HistoryReason.HOLIDAY,
-      message: "Holiday " + old_holiday?.name + " of " + old_holiday?.date + " updated to " + holiday_details?.name + " of " + holiday_details?.date + " by " + req.session.user.employee.matricule,
-      created_by: req.session.user.employee.matricule,
+      message: "Holiday " + old_holiday?.name + " of " + old_holiday?.date + " updated to " + holiday_details?.name + " of " + holiday_details?.date + " by " + req.session.user.matricule,
+      created_by: req.session.user.matricule,
     });
 
     if (holiday) {
@@ -95,8 +95,8 @@ export class HolidayController {
     if (holiday) {
       await this.historyService.create({
         reason: HistoryReason.HOLIDAY,
-        message: "Holiday " + old_holiday?.name + " of " + old_holiday?.date + " deleted by " + req.session.user.employee.matricule,
-        created_by: req.session.user.employee.matricule,
+        message: "Holiday " + old_holiday?.name + " of " + old_holiday?.date + " deleted by " + req.session.user.matricule,
+        created_by: req.session.user.matricule,
       });
       return res.redirect('/holiday/holidays?message=Holiday deleted successfully!');
     }
@@ -111,8 +111,8 @@ export class HolidayController {
     if (holiday) {
       await this.historyService.create({
         reason: HistoryReason.HOLIDAY,
-        message: "Holiday " + createHolidayDto?.name + " of " + createHolidayDto?.date + " created by " + req.session.user.employee.matricule,
-        created_by: req.session.user.employee.matricule,
+        message: "Holiday " + createHolidayDto?.name + " of " + createHolidayDto?.date + " created by " + req.session.user.matricule,
+        created_by: req.session.user.matricule,
       });
       return res.redirect('/holiday/holidays?message=Holiday created successfully!');
     }

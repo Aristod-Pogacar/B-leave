@@ -26,6 +26,11 @@ import { SmiaOstieService } from '../smia_ostie/smia_ostie.service';
 import { SmiaOstie } from '../smia_ostie/entities/smia_ostie.entity';
 import { CarriedForward } from '../carried-forward/entities/carried-forward.entity';
 import { CarriedForwardService } from '../carried-forward/carried-forward.service';
+import { HttpModule } from '@nestjs/axios';
+import { SecurityAccount } from 'src/security-account/entities/security-account.entity';
+import { SecurityPermission2hController } from './security-permission2h.controller';
+import { SecurityPermission2hService } from './security-permission2h.service';
+import { SecurityAuthGuard } from 'src/security-auth/security-auth.guard';
 
 @Module({
   imports: [
@@ -50,6 +55,7 @@ import { CarriedForwardService } from '../carried-forward/carried-forward.servic
         },
       }),
     }),
+    HttpModule,
     TypeOrmModule.forFeature([
       Permission2h,
       Employee,
@@ -59,10 +65,14 @@ import { CarriedForwardService } from '../carried-forward/carried-forward.servic
       History,
       User,
       SmiaOstie,
-      CarriedForward
+      CarriedForward,
+      SecurityAccount
     ]),
   ],
-  controllers: [Permission2hController],
+  controllers: [
+    Permission2hController,
+    SecurityPermission2hController
+  ],
   providers: [
     Permission2hService,
     HistoryService,
@@ -74,7 +84,9 @@ import { CarriedForwardService } from '../carried-forward/carried-forward.servic
     HolidayService,
     LeaveService,
     SmiaOstieService,
-    CarriedForwardService
+    CarriedForwardService,
+    SecurityPermission2hService,
+    SecurityAuthGuard
     // MailService,
   ],
   exports: [

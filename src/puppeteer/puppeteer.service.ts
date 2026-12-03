@@ -23,8 +23,6 @@ function delay(ms: number) {
 @Injectable()
 export class PuppeteerService {
     constructor(
-        @InjectRepository(Employee)
-        private readonly employeeRepo: Repository<Employee>,
         @InjectRepository(Leave)
         private leaveRepo: Repository<Leave>,
         private readonly config: ConfigService,

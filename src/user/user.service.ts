@@ -8,6 +8,7 @@ import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { Employee } from '../employee/entities/employee.entity';
 import { EmployeeService } from '../employee/employee.service';
+import { CreateUserEmpDto } from './dto/create-user-emp.dto';
 
 @Injectable()
 export class UserService {
@@ -33,6 +34,47 @@ export class UserService {
       password: hashedPassword,
       employee,
       site: employee.site as Site
+    });
+    return user;
+  }
+
+  getSite(site: string) {
+    var finalSite = Site.ABE1;
+    if (site == 'abe1') finalSite = Site.ABE1
+    if (site == 'abe2') finalSite = Site.ABE2
+    if (site == 'tana') finalSite = Site.TANA
+    return finalSite;
+  }
+
+  async createEmployee(createUserEmpDto: CreateUserEmpDto) {
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(createUserEmpDto.password, salt);
+    const employee = await this.employeeService.createOrGet({
+      matricule: createUserEmpDto.matricule,
+      departement: createUserEmpDto.departement,
+      designation: createUserEmpDto.job_post,
+      division: 'createUserEmpDto.',
+      DOE: new Date("" + createUserEmpDto.DOE),
+      gender: createUserEmpDto.gender,
+      job_level: '',
+      line: "NULL",
+      name: createUserEmpDto.name,
+      firstname: createUserEmpDto.firstname,
+      section: "HR",
+      site: this.getSite(createUserEmpDto.employee_site),
+      type: 'HC',
+    })
+    if (!employee) {
+      throw new BadRequestException("Employee not found");
+    }
+    if (employee.user) {
+      throw new BadRequestException("Employee already has a user");
+    }
+    const user = await this.userRepo.save({
+      ...createUserEmpDto,
+      password: hashedPassword,
+      employee,
+      site: this.getSite(createUserEmpDto.user_site)
     });
     return user;
   }

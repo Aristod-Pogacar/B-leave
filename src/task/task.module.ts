@@ -29,11 +29,13 @@ import { CarriedForward } from '../carried-forward/entities/carried-forward.enti
 import { CarriedForwardService } from '../carried-forward/carried-forward.service';
 import { NotificationService } from '../notification/notification.service';
 import { Notification } from '../notification/entities/notification.entity';
+import { HttpModule } from '@nestjs/axios';
 
 @Module({
   imports: [
     ScheduleModule.forRoot(),
-    TypeOrmModule.forFeature([Task, Employee, Leave, User, History, Permission2h, SmiaOstie, EmployeeHistory, Holiday, CarriedForward, Notification])
+    TypeOrmModule.forFeature([Task, Employee, Leave, User, History, Permission2h, SmiaOstie, EmployeeHistory, Holiday, CarriedForward, Notification]),
+    HttpModule
   ],
   controllers: [TaskController],
   providers: [

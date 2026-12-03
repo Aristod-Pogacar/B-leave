@@ -20,7 +20,6 @@ export class LeaveService {
     @InjectRepository(Leave)
     private readonly leaveRepository: Repository<Leave>,
     @InjectRepository(Employee)
-    private readonly employeeRepository: Repository<Employee>,
     private readonly mailerService: MailerService,
     private readonly configService: ConfigService,
     private readonly employeeService: EmployeeService,
@@ -29,9 +28,7 @@ export class LeaveService {
   ) { }
 
   async findAllHistory(matricule: string) {
-    const employee = await this.employeeRepository.findOne({
-      where: { matricule, is_active: true },
-    });
+    const employee = await this.employeeService.findOneActiveByMatricule(matricule)
 
     if (!employee) {
       return null;
@@ -164,10 +161,11 @@ export class LeaveService {
       });
       return leaves
     } else {
-      const employee = await this.employeeRepository.findOne({
-        where: { user: { id: user.id } },
-        relations: ['manager', 'user']
-      });
+      const employee = await this.employeeService.findOneByUserId(user.id)
+      // const employee = await this.employeeRepository.findOne({
+      //   where: { user: { id: user.id } },
+      //   relations: ['manager', 'user']
+      // });
 
       if (!employee) return [];
 
@@ -242,10 +240,11 @@ export class LeaveService {
 
   async create(createLeaveDto: CreateLeaveDto, res: any) {
 
-    const employee = await this.employeeRepository.findOne({
-      where: { matricule: createLeaveDto.employee, is_active: true },
-      relations: ['manager']
-    });
+    const employee = await this.employeeService.findOneActiveByMatricule(createLeaveDto.employee);
+    // const employee = await this.employeeRepository.findOne({
+    //   where: { matricule: createLeaveDto.employee, is_active: true },
+    //   relations: ['manager']
+    // });
 
     if (!employee) {
       return res.status(400).json({ message: 'Employee not found' });

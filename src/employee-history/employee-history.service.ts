@@ -4,16 +4,14 @@ import { UpdateEmployeeHistoryDto } from './dto/update-employee-history.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EmployeeHistory } from './entities/employee-history.entity';
 import { Repository } from 'typeorm';
-import { Employee } from '../employee/entities/employee.entity';
+import { EmployeeService } from 'src/employee/employee.service';
 
 @Injectable()
 export class EmployeeHistoryService {
   constructor(
     @InjectRepository(EmployeeHistory)
     private readonly employeeHistoryRepository: Repository<EmployeeHistory>,
-
-    @InjectRepository(Employee)
-    private readonly employeeRepository: Repository<Employee>
+    private readonly employeeService: EmployeeService
   ) { }
 
   async rehire(id: string, body: any) {
@@ -35,7 +33,7 @@ export class EmployeeHistoryService {
       employee.is_active = true;
       employee.is_deleted = false;
       employee.manager = null;
-      return this.employeeRepository.save(employee);
+      return await this.employeeService.save(employee);
     }
     return `Employee not found`;
   }

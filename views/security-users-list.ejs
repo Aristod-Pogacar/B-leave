@@ -1,0 +1,253 @@
+<%- include('partials/head.ejs') %>
+
+    <body>
+        <%- include('partials/sidebar.ejs') %>
+            <%- include('partials/header.ejs') %>
+                <main class="nxl-container">
+                    <div class="nxl-content">
+                        <div class="page-header">
+                            <div class="page-header-left d-flex align-items-center">
+                                <div class="page-header-title">
+                                    <h5 class="m-b-10">B-Leave</h5>
+                                </div>
+                                <ul class="breadcrumb">
+                                    <li class="breadcrumb-item">Security users</li>
+                                    <li class="breadcrumb-item">List</li>
+                                </ul>
+                            </div>
+                            <div class="page-header-right ms-auto">
+                                <div class="page-header-right-items">
+                                    <div class="d-flex d-md-none">
+                                        <a href="javascript:void(0)" class="page-header-right-close-toggle">
+                                            <i class="feather-arrow-left me-2"></i>
+                                            <span>Back</span>
+                                        </a>
+                                    </div>
+                                </div>
+                                <div class="d-md-none d-flex align-items-center">
+                                    <a href="javascript:void(0)" class="page-header-right-open-toggle">
+                                        <i class="feather-align-right fs-20"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- [ page-header ] end -->
+                        <div class="bg-white py-3 border-bottom rounded-0 p-md-0 mb-0">
+                            <div class="d-md-none d-flex align-items-center justify-content-between">
+                                <a href="javascript:void(0)" class="page-content-left-open-toggle">
+                                    <i class="feather-align-left fs-20"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <!-- [ Main Content ] start -->
+                        <div class="main-content">
+                            <div class="tab-content">
+                                <div class="tab-pane fade active show" id="overviewTab">
+                                    <div class="row">
+
+                                        <div class="col-12">
+                                            <div class="card stretch stretch-full">
+                                                <div class="card-body border-bottom border-1">
+                                                    <div
+                                                        class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+
+                                                        <div>
+                                                            <h3 class="fw-bold mb-1">
+                                                                User Directory
+                                                            </h3>
+
+                                                            <p class="text-muted mb-0">
+                                                                Manage security user accounts and permissions.
+                                                            </p>
+                                                        </div>
+
+                                                        <div class="d-flex gap-2">
+
+                                                            <a href="/superadmin/security-accounts/new"
+                                                                class="btn btn-primary">
+                                                                <i class="feather-plus me-2"></i>
+                                                                New User
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- LISTE DES COMPTES DE SECURITE -->
+
+                                                <div class="card-body custom-card-action p-0">
+
+                                                    <div class="table-responsive">
+
+                                                        <table class="table table-hover align-middle mb-0">
+
+                                                            <thead>
+                                                                <tr>
+                                                                    <th style="width:25%;">Security Account</th>
+                                                                    <th style="width:15%;" class="text-center">Username
+                                                                    </th>
+                                                                    <th style="width:15%;" class="text-center">Phone
+                                                                    </th>
+                                                                    <th style="width:20%;">Email</th>
+                                                                    <th style="width:10%;" class="text-center">Role</th>
+                                                                    <th style="width:15%;" class="text-center">Actions
+                                                                    </th>
+                                                                </tr>
+                                                            </thead>
+
+                                                            <tbody>
+
+                                                                <% if (securityAccounts.length===0) { %>
+
+                                                                    <tr>
+                                                                        <td colspan="6" class="text-center py-5">
+
+                                                                            <i
+                                                                                class="feather-users fs-1 text-muted"></i>
+
+                                                                            <div class="fw-semibold mt-2">
+                                                                                No security account found
+                                                                            </div>
+
+                                                                            <small class="text-muted">
+                                                                                Create a new security account to get
+                                                                                started.
+                                                                            </small>
+
+                                                                        </td>
+                                                                    </tr>
+
+                                                                    <% } %>
+
+                                                                        <% securityAccounts.forEach(account=> {
+
+                                                                            let roleColor = account.role === 'ADMIN'
+                                                                            ? 'warning'
+                                                                            : 'primary';
+
+                                                                            %>
+
+                                                                            <tr>
+
+                                                                                <!-- ACCOUNT -->
+                                                                                <td style="width:25%;">
+
+                                                                                    <div
+                                                                                        class="d-flex align-items-center">
+
+                                                                                        <div
+                                                                                            class="avatar-text avatar-md bg-soft-primary me-3">
+
+                                                                                            <%= account.name?.charAt(0)?.toUpperCase()
+                                                                                                || 'S' %>
+
+                                                                                        </div>
+
+                                                                                        <div>
+
+                                                                                            <div
+                                                                                                class="fw-semibold text-dark">
+
+                                                                                                <%= account.name %>
+                                                                                                    <%= account.firstname
+                                                                                                        || '' %>
+
+                                                                                            </div>
+
+                                                                                            <span
+                                                                                                class="badge bg-soft-success text-success">
+
+                                                                                                <%= account.site %>
+
+                                                                                            </span>
+
+                                                                                        </div>
+
+                                                                                    </div>
+
+                                                                                </td>
+
+                                                                                <!-- USERNAME -->
+                                                                                <td style="width:15%;"
+                                                                                    class="text-center">
+
+                                                                                    <span class="text-dark">
+                                                                                        <%= account.username %>
+                                                                                    </span>
+
+                                                                                </td>
+
+                                                                                <!-- PHONE -->
+                                                                                <td style="width:15%;"
+                                                                                    class="text-center">
+
+                                                                                    <%= account.telephone || '-' %>
+
+                                                                                </td>
+
+                                                                                <!-- EMAIL -->
+                                                                                <td style="width:20%;">
+
+                                                                                    <%= account.email || '-' %>
+
+                                                                                </td>
+
+                                                                                <!-- ROLE -->
+                                                                                <td style="width:10%;"
+                                                                                    class="text-center">
+
+                                                                                    <span
+                                                                                        class="badge bg-soft-<%= roleColor %> text-<%= roleColor %>">
+
+                                                                                        <%= account.role %>
+
+                                                                                    </span>
+
+                                                                                </td>
+
+                                                                                <!-- ACTIONS -->
+                                                                                <td class="text-center">
+
+                                                                                    <div
+                                                                                        class="d-flex justify-content-center gap-2">
+
+                                                                                        <!-- DETAILS -->
+                                                                                        <a href="/superadmin/security-accounts/<%= account.id %>"
+                                                                                            class="btn btn-primary">
+
+                                                                                            <i class="feather-eye"></i>
+
+                                                                                        </a>
+
+                                                                                        <!-- DELETE -->
+                                                                                        <a href="/superadmin/security-accounts/delete/<%= account.id %>"
+                                                                                            class="btn btn-danger">
+
+                                                                                            <i
+                                                                                                class="feather-trash-2"></i>
+
+                                                                                        </a>
+
+                                                                                    </div>
+
+                                                                                </td>
+
+                                                                            </tr>
+
+                                                                            <% }) %>
+
+                                                            </tbody>
+
+                                                        </table>
+
+                                                    </div>
+
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <%- include('partials/footer.ejs') %>

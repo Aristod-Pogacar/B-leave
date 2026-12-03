@@ -1,0 +1,288 @@
+<%- include('partials/head.ejs') %>
+
+    <body>
+        <%- include('partials/sidebar.ejs') %>
+            <%- include('partials/header.ejs') %>
+                <main class="nxl-container">
+                    <div class="nxl-content">
+                        <div class="page-header">
+                            <div class="page-header-left d-flex align-items-center">
+                                <div class="page-header-title">
+                                    <h5 class="m-b-10">B-Leave</h5>
+                                </div>
+                                <ul class="breadcrumb">
+                                    <li class="breadcrumb-item">Security users</li>
+                                    <li class="breadcrumb-item">Details</li>
+                                </ul>
+                            </div>
+                            <div class="page-header-right ms-auto">
+                                <div class="page-header-right-items">
+                                    <div class="d-flex d-md-none">
+                                        <a href="javascript:void(0)" class="page-header-right-close-toggle">
+                                            <i class="feather-arrow-left me-2"></i>
+                                            <span>Back</span>
+                                        </a>
+                                    </div>
+                                </div>
+                                <div class="d-md-none d-flex align-items-center">
+                                    <a href="javascript:void(0)" class="page-header-right-open-toggle">
+                                        <i class="feather-align-right fs-20"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- [ page-header ] end -->
+                        <div class="bg-white py-3 border-bottom rounded-0 p-md-0 mb-0">
+                            <div class="d-md-none d-flex align-items-center justify-content-between">
+                                <a href="javascript:void(0)" class="page-content-left-open-toggle">
+                                    <i class="feather-align-left fs-20"></i>
+                                </a>
+                            </div>
+                        </div>
+                        <!-- [ Main Content ] start -->
+                        <div class="main-content">
+                            <div class="tab-content">
+                                <div class="tab-pane fade active show" id="overviewTab">
+                                    <div class="row">
+
+                                        <div class="col-12">
+                                            <div class="card stretch stretch-full">
+                                                <div class="card-body border-bottom border-1">
+                                                    <div
+                                                        class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+
+                                                        <div>
+                                                            <h3 class="fw-bold mb-1">
+                                                                User details
+                                                            </h3>
+
+                                                            <p class="text-muted mb-0">
+                                                                Security account details
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- LISTE DES COMPTES DE SECURITE -->
+
+
+                                                <!-- SECURITY ACCOUNT DETAILS -->
+
+                                                <div class="card-body">
+
+                                                    <div class="d-flex align-items-center mb-4">
+
+                                                        <div class="avatar-text avatar-xl bg-soft-primary me-3">
+
+                                                            <%= securityAccount.name?.charAt(0)?.toUpperCase() || 'S' %>
+
+                                                        </div>
+
+                                                        <div>
+
+                                                            <h5 class="fw-bold mb-1">
+
+                                                                <%= securityAccount.name %>
+                                                                    <%= securityAccount.firstname || '' %>
+
+                                                            </h5>
+
+                                                            <small class="text-muted">
+                                                                <%= securityAccount.username %>
+                                                            </small>
+
+                                                            <div class="mt-2">
+
+                                                                <% if (securityAccount.role==='ADMIN' ) { %>
+
+                                                                    <span class="badge bg-soft-warning text-warning">
+                                                                        ADMIN
+                                                                    </span>
+
+                                                                    <% } else { %>
+
+                                                                        <span
+                                                                            class="badge bg-soft-primary text-primary">
+                                                                            USER
+                                                                        </span>
+
+                                                                        <% } %>
+
+                                                                            <span
+                                                                                class="badge bg-soft-success text-success">
+                                                                                <%= securityAccount.site %>
+                                                                            </span>
+
+                                                            </div>
+
+                                                        </div>
+
+                                                    </div>
+
+
+                                                    <hr>
+
+
+                                                    <!-- PERSONAL INFORMATION -->
+
+                                                    <h6 class="fw-semibold mb-3">
+
+                                                        <i class="bi bi-person me-2 text-primary"></i>
+
+                                                        Personal Information
+
+                                                    </h6>
+
+
+                                                    <div class="card bg-light border mb-4">
+
+                                                        <div class="card-body">
+
+                                                            <div class="row g-3">
+
+                                                                <div class="col-md-6">
+
+                                                                    <label class="text-muted small">
+                                                                        Last Name
+                                                                    </label>
+
+                                                                    <div class="fw-semibold">
+                                                                        <%= securityAccount.name || '-' %>
+                                                                    </div>
+
+                                                                </div>
+
+
+                                                                <div class="col-md-6">
+
+                                                                    <label class="text-muted small">
+                                                                        First Name
+                                                                    </label>
+
+                                                                    <div class="fw-semibold">
+                                                                        <%= securityAccount.firstname || '-' %>
+                                                                    </div>
+
+                                                                </div>
+
+
+                                                                <div class="col-md-6">
+
+                                                                    <label class="text-muted small">
+                                                                        Phone
+                                                                    </label>
+
+                                                                    <div class="fw-semibold">
+                                                                        <%= securityAccount.telephone || '-' %>
+                                                                    </div>
+
+                                                                </div>
+
+
+                                                                <div class="col-md-6">
+
+                                                                    <label class="text-muted small">
+                                                                        Email
+                                                                    </label>
+
+                                                                    <div class="fw-semibold">
+                                                                        <%= securityAccount.email || '-' %>
+                                                                    </div>
+
+                                                                </div>
+
+                                                            </div>
+
+                                                        </div>
+
+                                                    </div>
+
+
+                                                    <!-- ACCESS INFORMATION -->
+
+                                                    <h6 class="fw-semibold mb-3">
+
+                                                        <i class="bi bi-shield-lock me-2 text-primary"></i>
+
+                                                        Access & Permissions
+
+                                                    </h6>
+
+
+                                                    <div class="card bg-light border">
+
+                                                        <div class="card-body">
+
+                                                            <div class="row g-3">
+
+                                                                <div class="col-md-6">
+
+                                                                    <label class="text-muted small">
+                                                                        Username
+                                                                    </label>
+
+                                                                    <div class="fw-semibold">
+                                                                        <%= securityAccount.username %>
+                                                                    </div>
+
+                                                                </div>
+
+
+                                                                <div class="col-md-6">
+
+                                                                    <label class="text-muted small">
+                                                                        Role
+                                                                    </label>
+
+                                                                    <div class="fw-semibold">
+
+                                                                        <%= securityAccount.role %>
+
+                                                                    </div>
+
+                                                                </div>
+
+                                                            </div>
+
+                                                        </div>
+
+                                                    </div>
+
+                                                </div>
+
+
+                                                <!-- FOOTER -->
+
+                                                <div class="card-footer border-top bg-light">
+
+                                                    <div class="d-flex justify-content-end gap-2">
+
+                                                        <a href="/superadmin/security-accounts" class="btn btn-light">
+
+                                                            <i class="feather-arrow-left me-2"></i>
+
+                                                            Back
+
+                                                        </a>
+
+                                                        <a href="/superadmin/security-accounts/delete/<%= securityAccount.id %>"
+                                                            class="btn btn-danger">
+
+                                                            <i class="feather-trash-2 me-2"></i>
+
+                                                            Delete Account
+
+                                                        </a>
+
+                                                    </div>
+
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <%- include('partials/footer.ejs') %>

@@ -11,6 +11,7 @@ import { Site, UserRole } from '../user/entities/user.entity';
 import { MailerService } from '@nestjs-modules/mailer';
 import { HistoryReason } from '../history/entities/history.entity';
 import { HistoryService } from '../history/history.service';
+import { EmployeeService } from 'src/employee/employee.service';
 const ExcelJS = require('exceljs');
 
 @Injectable()
@@ -20,9 +21,7 @@ export class SmiaOstieService {
 
     @InjectRepository(SmiaOstie)
     private readonly SmiaOstieRepo: Repository<SmiaOstie>,
-
-    @InjectRepository(Employee)
-    private readonly employeeRepo: Repository<Employee>,
+    private readonly employeeService: EmployeeService,
     private readonly configService: ConfigService,
     private readonly mailerService: MailerService,
     private readonly historyService: HistoryService,
@@ -171,7 +170,7 @@ export class SmiaOstieService {
   }
 
   async create(createSmiaOstieDto: CreateSmiaOstieDto) {
-    const employee = await this.employeeRepo.findOne({ where: { matricule: createSmiaOstieDto.employee }, relations: ['manager'] });
+    const employee = await this.employeeService.findOneByMatricule(createSmiaOstieDto.employee)
 
     if (!employee) {
       return {
@@ -280,9 +279,7 @@ export class SmiaOstieService {
 
     // Si employee (matricule) est envoyé, alors on le remplace par l'entité
     if (updateSmiaOstieDto.employee) {
-      employeeEntity = await this.employeeRepo.findOne({
-        where: { matricule: updateSmiaOstieDto.employee },
-      });
+      employeeEntity = await this.employeeService.findOneByMatricule(updateSmiaOstieDto.employee)
 
       if (!employeeEntity) {
         throw new NotFoundException("Matricule introuvable");
@@ -498,34 +495,8 @@ export class SmiaOstieService {
   }
 
   async getMedicalRateBySectionToday(): Promise<SectionMedicalStat[]> {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
 
-    const tomorrow = new Date(today);
-    tomorrow.setDate(today.getDate() + 1);
-
-    const sections = await this.employeeRepo
-      .createQueryBuilder("employee")
-      .leftJoin(
-        "employee.smia_ostie",
-        "smia",
-        `
-      smia.status = :status
-      AND smia.date >= :today
-      AND smia.date < :tomorrow
-      `,
-        {
-          status: "approved",
-          today,
-          tomorrow
-        }
-      )
-      .select("employee.section", "section")
-      .addSelect("COUNT(DISTINCT employee.id)", "employees")
-      .addSelect("COUNT(DISTINCT smia.employee_matricule)", "consultation")
-      .where('employee.is_active = :isActive AND employee.is_deleted = :isDeleted', { isActive: true, isDeleted: false })
-      .groupBy("employee.section")
-      .getRawMany();
+    const sections = await this.employeeService.findAllConsultationBySection(new Date())
 
     return sections
       .map(s => ({
@@ -550,11 +521,7 @@ export class SmiaOstieService {
     const tomorrow = new Date(today)
     tomorrow.setDate(today.getDate() + 1)
 
-    const employees = await this.employeeRepo.find({
-      relations: {
-        manager: true,
-      }
-    });
+    const employees = await this.employeeService.findAll()
 
     const consultations = await this.SmiaOstieRepo.find({
       relations: {

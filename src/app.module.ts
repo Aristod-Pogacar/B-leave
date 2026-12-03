@@ -1,4 +1,4 @@
-import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule, RequestMethod } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -59,6 +59,9 @@ import { Withdraw } from './withdraw/entities/withdraw.entity';
 import { CarriedForwardModule } from './carried-forward/carried-forward.module';
 import { CarriedForward } from './carried-forward/entities/carried-forward.entity';
 import { CarriedForwardService } from './carried-forward/carried-forward.service';
+import { HttpModule } from '@nestjs/axios';
+import { SecurityAccountModule } from './security-account/security-account.module';
+import { SecurityAccount } from './security-account/entities/security-account.entity';
 
 @Module({
   imports: [
@@ -102,6 +105,7 @@ import { CarriedForwardService } from './carried-forward/carried-forward.service
     //     synchronize: true,
     //   }),
     // }),
+    HttpModule,
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
@@ -125,7 +129,8 @@ import { CarriedForwardService } from './carried-forward/carried-forward.service
           Holiday,
           Notification,
           Withdraw,
-          CarriedForward
+          CarriedForward,
+          SecurityAccount
         ],
 
         synchronize: true,
@@ -165,6 +170,7 @@ import { CarriedForwardService } from './carried-forward/carried-forward.service
     NotificationModule,
     WithdrawModule,
     CarriedForwardModule,
+    SecurityAccountModule,
   ],
   controllers: [AppController, PuppeteerController],
   providers: [
@@ -191,6 +197,16 @@ export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
     consumer
       .apply(SessionLocalsMiddleware, NotificationMiddleware)
+      .exclude(
+        {
+          path: 'security-account/(.*)',
+          method: RequestMethod.ALL,
+        },
+        {
+          path: 'security-permission2h/(.*)',
+          method: RequestMethod.ALL,
+        },
+      )
       .forRoutes('*');
   }
 }

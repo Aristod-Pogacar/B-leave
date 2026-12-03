@@ -29,8 +29,6 @@ export class LeaveService {
   constructor(
     @InjectRepository(Leave)
     private readonly leaveRepository: Repository<Leave>,
-    @InjectRepository(Employee)
-    private readonly employeeRepository: Repository<Employee>,
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
     @InjectRepository(Permission2h)
@@ -211,11 +209,7 @@ export class LeaveService {
       });
       return leaves
     } else {
-      const employee = await this.employeeRepository.findOne({
-        where: { user: { id: user.id } },
-        relations: ['manager', 'user']
-      });
-
+      const employee = await this.employeeService.findOneByUserId(user.id);
       if (!employee) return [];
 
       leaves = await this.leaveRepository.find({
@@ -453,10 +447,7 @@ export class LeaveService {
   }
 
   async create(createLeaveDto: CreateLeaveDto, res: express.Response, req: any) {
-    const employee = await this.employeeRepository.findOne({
-      where: { id: createLeaveDto.employee, is_active: true, is_deleted: false },
-      relations: ['manager']
-    });
+    const employee = await this.employeeService.findOne(createLeaveDto.employee);
 
     if (!employee) {
       return res.status(500).redirect('/leave/new-leave?error=employeeNotFound');
@@ -607,9 +598,7 @@ export class LeaveService {
 
       console.log(`➡️ Row ${i}: ${matricule}`);
 
-      const employee = await this.employeeRepository.findOne({
-        where: { matricule },
-      });
+      const employee = await this.employeeService.findOneByMatricule(matricule);
 
       if (!employee) {
         console.log(`⚠️ Employee not found: ${matricule}`);
@@ -723,7 +712,7 @@ export class LeaveService {
 
       for (let i = 2; i <= worksheet.rowCount; i++) {
         const row = worksheet.getRow(i);
-        const employee = await this.employeeRepository.findOne({ where: { matricule: row.getCell(headerMap['matricule']).value?.toString() } });
+        const employee = await this.employeeService.findOneByMatricule("" + row.getCell(headerMap['matricule']).value?.toString());
         if (!employee) {
           continue;
         }
@@ -792,16 +781,7 @@ export class LeaveService {
       );
     }
 
-    const [data] = await this.employeeRepository
-      .createQueryBuilder('e')
-      .where(
-        'e.id = :id AND e.is_active = :isActive AND e.is_deleted = :isDeleted',
-        { id: employeeId, isActive: true, isDeleted: false },
-      )
-      // .andWhere('u.id IS NULL')
-      .select(['e.id', 'e.matricule', 'e.name', 'e.firstname', 'e.DOE'])
-      .take(10)
-      .getManyAndCount();
+    const [data] = await this.employeeService.find(employeeId, ['e.id', 'e.matricule', 'e.name', 'e.firstname', 'e.DOE'])
 
     const takenLeaves = await this.leaveRepository
       .createQueryBuilder('leave')
@@ -941,7 +921,7 @@ export class LeaveService {
 
   async getEmployeeSolde(matricule: string, at: Date) {
     const year = at.getFullYear();
-    const employee = await this.employeeRepository.findOne({ where: { matricule, is_active: true, is_deleted: false } });
+    const employee = await this.employeeService.findOneByMatricule(matricule)
     if (!employee) return { solde_cumul: 0, solde_pris: 0, solde_restant: 0, solde_cumul_mensuel: 0 };
 
     const takenLeaves = await this.leaveRepository
@@ -1066,9 +1046,7 @@ export class LeaveService {
   }
 
   async update(id: string, updateLeaveDto: UpdateLeaveDto) {
-    const employee = await this.employeeRepository.findOne({
-      where: { id: updateLeaveDto.employee },
-    });
+    const employee = await this.employeeService.findOne(updateLeaveDto.employee)
 
     if (!employee) {
       throw new NotFoundException('Employee not found');
@@ -1243,18 +1221,7 @@ export class LeaveService {
     const dates = this.getDatesBetween(startDate, endDate);
 
     if (user && user.role === UserRole.MANAGER) {
-      employees = await this.employeeRepository.find({
-        where: {
-          line,
-          section,
-          division,
-          site,
-          manager: { id: user.employee?.id },
-          is_active: true,
-          is_deleted: false
-        },
-        order: { matricule: "ASC" },
-      });
+      employees = await this.employeeService.findByManagerLineSection(user.employee?.id, line, section, division, site, 'ASC')
 
       leaves = await this.leaveRepository.find({
         where: [
@@ -1272,17 +1239,7 @@ export class LeaveService {
         relations: ["employee"],
       });
     } else {
-      employees = await this.employeeRepository.find({
-        where: {
-          line,
-          section,
-          division,
-          site,
-          is_active: true,
-          is_deleted: false
-        },
-        order: { matricule: "ASC" },
-      });
+      employees = await this.employeeService.findEmployees(line, section, division, site, 'ASC')
 
       leaves = await this.leaveRepository.find({
         where: [
@@ -1494,12 +1451,7 @@ export class LeaveService {
     const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0);
 
     // total employés actifs
-    const totalEmployees = await this.employeeRepository.count({
-      where: {
-        is_active: true,
-        // is_deleted: false,
-      },
-    });
+    const totalEmployees = await this.employeeService.countAtiveEmployees()
 
     // absences mois courant
     const currentAbsenceDays = await this.getLeaveDaysBetween(
@@ -1671,30 +1623,9 @@ export class LeaveService {
       .getCount();
 
     // leaves en cours aujourd'hui
-    const today = new Date().toISOString().split('T')[0];
+    // const today = new Date().toISOString().split('T')[0];
 
-    const ongoingLeaves = await this.employeeRepository
-      .createQueryBuilder('employee')
-      .innerJoin(
-        'employee.leaves',
-        'leave',
-        `
-      leave.status = :status
-      AND :today BETWEEN leave.start_date AND leave.end_date
-      `,
-        {
-          status: 'APPROVED',
-          today,
-        },
-      )
-      .andWhere('employee.is_active = :is_active', {
-        is_active: true,
-      })
-      .andWhere('employee.is_deleted = :is_deleted', {
-        is_deleted: false,
-      })
-      .distinct(true)
-      .getCount();
+    const ongoingLeaves = await this.employeeService.getOnGoingLeaves(new Date());
 
     const approvalRate =
       totalLeaves > 0
@@ -1975,13 +1906,7 @@ export class LeaveService {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    const sections = await this.employeeRepository
-      .createQueryBuilder("employee")
-      .select("employee.section", "section")
-      .addSelect("COUNT(employee.id)", "total")
-      .where('employee.is_active = :isActive AND employee.is_deleted = :isDeleted', { isActive: true, isDeleted: false })
-      .groupBy("employee.section")
-      .getRawMany();
+    const sections = await this.employeeService.getSectionsList()
 
     const result: SectionAbsenceStat[] = [];
 
@@ -2020,15 +1945,7 @@ export class LeaveService {
 
     const today = new Date();
 
-    const employees = await this.employeeRepository.find({
-      where: {
-        is_active: true,
-        is_deleted: false
-      },
-      relations: {
-        manager: true,
-      }
-    });
+    const employees = await this.employeeService.findAll()
 
     const leaves = await this.leaveRepository.find({
       where: {
@@ -2134,13 +2051,7 @@ export class LeaveService {
     );
 
     // Toutes les sections existantes
-    const sections = await this.employeeRepository
-      .createQueryBuilder('employee')
-      .select('employee.section', 'section')
-      .where('employee.is_active = :isActive AND employee.is_deleted = :isDeleted', { isActive: true, isDeleted: false })
-      .groupBy('employee.section')
-      .orderBy('employee.section', 'ASC')
-      .getRawMany();
+    const sections = await this.employeeService.getSectionsList()
 
     // Tous les congés du mois (même chevauchants)
     const leaves = await this.leaveRepository
@@ -2216,18 +2127,7 @@ export class LeaveService {
   }
 
   async getManagerAbsences(managerId: string) {
-    const employees = await this.employeeRepository.find({
-      where: {
-        manager: {
-          id: managerId
-        },
-        is_active: true,
-        is_deleted: false
-      },
-      relations: {
-        manager: true
-      }
-    });
+    const employees = await this.employeeService.findByManager(managerId)
 
     const employeeIds = employees.map(e => e.id);
 
@@ -2272,12 +2172,7 @@ export class LeaveService {
     const daysInMonth = monthEnd.getDate();
 
     const totalEmployees =
-      await this.employeeRepository.count({
-        where: {
-          is_active: true,
-          is_deleted: false,
-        },
-      });
+      await this.employeeService.countAtiveEmployees()
 
     const leaves = await this.leaveRepository
       .createQueryBuilder('leave')
@@ -2661,14 +2556,7 @@ export class LeaveService {
 
     const today = new Date();
 
-    const sections = await this.employeeRepository
-      .createQueryBuilder('employee')
-      .select('employee.section', 'section')
-      .addSelect('COUNT(employee.id)', 'totalEmployees')
-      .where('employee.is_active = :isActive AND employee.is_deleted = :isDeleted', { isActive: true, isDeleted: false })
-      .groupBy('employee.section')
-      .orderBy('employee.section', 'ASC')
-      .getRawMany();
+    const sections = await this.employeeService.findAllSectionsWithCount()
 
     const ongoingLeaves = await this.leaveRepository
       .createQueryBuilder('leave')
@@ -2730,13 +2618,7 @@ export class LeaveService {
 
   async getPendingLeavesBySection() {
 
-    const sections = await this.employeeRepository
-      .createQueryBuilder('employee')
-      .select('employee.section', 'section')
-      .where('employee.is_active = :isActive AND employee.is_deleted = :isDeleted', { isActive: true, isDeleted: false })
-      .groupBy('employee.section')
-      .orderBy('employee.section', 'ASC')
-      .getRawMany();
+    const sections = await this.employeeService.findAllSectionsWithCount()
 
     const pendingLeaves = await this.leaveRepository
       .createQueryBuilder('leave')

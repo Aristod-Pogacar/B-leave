@@ -1,9 +1,9 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { CreateEmployeeDto } from './dto/create-employee.dto';
 import { UpdateEmployeeDto } from './dto/update-employee.dto';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Employee, EmployeeType } from './entities/employee.entity';
-import { Between, In, IsNull, LessThanOrEqual, Like, MoreThanOrEqual, Not, Repository } from 'typeorm';
+import { Employee, EmployeeType, ExternalEmployee } from './entities/employee.entity';
+import { Between, FindOptionsOrderValue, In, IsNull, LessThanOrEqual, Like, MoreThanOrEqual, Not, Repository } from 'typeorm';
 import * as ExcelJS from 'exceljs';
 import * as XLSX from 'xlsx';
 import { Leave, LeaveStatus } from '../leave/entities/leave.entity';
@@ -18,11 +18,15 @@ import { HolidayService } from '../holiday/holiday.service';
 import { CarriedForward } from '../carried-forward/entities/carried-forward.entity';
 import { DataSource } from 'typeorm';
 import { UserService } from '../user/user.service';
+import { HttpService } from '@nestjs/axios';
+import { firstValueFrom } from 'rxjs';
 
 @Injectable()
 export class EmployeeService {
+  private readonly logger = new Logger(EmployeeService.name);
 
   constructor(
+    private readonly httpService: HttpService,
     @InjectRepository(Employee)
     private readonly employeeRepository: Repository<Employee>,
     @InjectRepository(EmployeeHistory)
@@ -39,6 +43,261 @@ export class EmployeeService {
     // private readonly userService: UserService,
     private readonly dataSource: DataSource
   ) { }
+
+  /**
+ * Convertit une date provenant de l'API en Date valide.
+ */
+  private parseDate(value?: string | null): Date | null {
+    if (!value) return null;
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) {
+      return null;
+    }
+
+    return date;
+  }
+
+  /**
+   * Transforme les données de l'API en Employee.
+   */
+  private mapEmployee(data: ExternalEmployee): Partial<Employee> {
+    const contract = data.Contract;
+    const factory = data.InfoFacotry;
+    const personal = data.perssonel;
+
+    var prefix = '';
+    var site = Site.ABE1;
+    if (factory && factory.site == "tana") { prefix = 'AMAT'; site = Site.TANA; }
+    if (factory && factory.site == "abe1") { prefix = 'AMAA'; site = Site.ABE1; }
+    if (factory && factory.site == "abe2") { prefix = 'LMAA'; site = Site.ABE2; }
+
+    const matricule = prefix + String(
+      factory?.matricule ?? contract?.matricule ?? ''
+    ).trim();
+
+    const status = personal?.status?.toLowerCase();
+
+    return {
+      matricule,
+
+      departement: factory?.departement || 'N/A',
+      section: factory?.ligne || 'N/A',
+      line: factory?.ligne || 'N/A',
+
+      gender: personal?.sexe || 'N/A',
+
+      DOE: this.parseDate(factory?.date_debut)!,
+      DOR: this.parseDate(factory?.date_fin)
+        ?? this.parseDate(personal?.exited_at),
+
+      division: 'N/A',
+
+      name: personal?.nom || 'N/A',
+      firstname: personal?.prenom || '',
+
+      job_level: 'N/A',
+
+      employee_type: undefined,
+
+      designation: factory?.fonction || 'N/A',
+      site: site,
+
+      type: contract?.type || factory?.type_contrat || 'N/A',
+      contract_type: factory?.type_contrat || contract?.type || 'N/A',
+
+      employee_categorie: contract?.categories
+        ? String(contract.categories)
+        : undefined,
+
+      is_deleted: false,
+
+      // Un employé sorti ne doit plus être considéré actif
+      is_active: status !== 'exited',
+
+      // Les champs sensibles et relations seront gérés séparément
+    };
+  }
+
+
+  /**
+   * Importation des employés depuis l'API externe.
+   */
+  // async importEmployees() {
+  //   const apiUrl = process.env.EMPLOYEE_API_URL;
+
+  //   if (!apiUrl) {
+  //     throw new Error('EMPLOYEE_API_URL est manquant dans le fichier .env');
+  //   }
+
+  //   this.logger.log('Début de l’importation des employés...');
+
+  //   const response = await firstValueFrom(
+  //     this.httpService.get<ExternalEmployee[]>(apiUrl),
+  //   );
+
+  //   const externalEmployees = response.data;
+  //   console.log("DATA:", response.data)
+
+  //   if (!Array.isArray(externalEmployees)) {
+  //     throw new Error('La réponse de l’API doit être un tableau d’employés.');
+  //   }
+
+  //   const mappedEmployees = externalEmployees
+  //     .map(employee => this.mapEmployee(employee))
+  //     .filter(employee => {
+  //       if (!employee.matricule || !employee.DOE) {
+  //         this.logger.warn(
+  //           `Employé ignoré : matricule ou DOE manquant (${employee.matricule})`
+  //         );
+  //         return false;
+  //       }
+
+  //       return true;
+  //     });
+
+  //   const matricules = mappedEmployees.map(employee => employee.matricule!);
+
+  //   // Récupération des employés déjà existants
+  //   const existingEmployees = await this.employeeRepository.find({
+  //     where: {
+  //       matricule: In(matricules),
+  //     },
+  //   });
+
+  //   const existingMap = new Map(
+  //     existingEmployees.map(employee => [employee.matricule, employee]),
+  //   );
+
+  //   let created = 0;
+  //   let updated = 0;
+
+  //   const employeesToSave: Employee[] = [];
+
+  //   for (const data of mappedEmployees) {
+  //     const existing = existingMap.get(data.matricule!);
+
+  //     if (existing) {
+  //       // Mise à jour sans écraser les champs internes
+  //       Object.assign(existing, data);
+
+  //       employeesToSave.push(existing);
+  //       updated++;
+  //     } else {
+  //       const employee = this.employeeRepository.create({
+  //         ...data,
+
+  //         // Valeurs initiales des champs internes obligatoires
+  //         app_password: '',
+  //         onehr_password: '',
+  //       });
+
+  //       employeesToSave.push(employee);
+  //       created++;
+  //     }
+  //   }
+
+  //   // Enregistrement par lots de 500
+  //   const batchSize = 500;
+
+  //   for (let i = 0; i < employeesToSave.length; i += batchSize) {
+  //     const batch = employeesToSave.slice(i, i + batchSize);
+
+  //     await this.employeeRepository.save(batch, {
+  //       chunk: batchSize,
+  //     });
+  //   }
+
+  //   this.logger.log(
+  //     `Import terminé : ${created} employés créés, ${updated} mis à jour.`,
+  //   );
+
+  //   return {
+  //     message: 'Importation terminée avec succès',
+  //     totalReceived: externalEmployees.length,
+  //     totalProcessed: employeesToSave.length,
+  //     created,
+  //     updated,
+  //   };
+  // }
+  async importEmployees() {
+    this.logger.log('Début de l’importation des employés...');
+
+    const apiUrl = process.env.EMPLOYEE_API_URL;
+
+    if (!apiUrl) {
+      throw new Error('EMPLOYEE_API_URL est introuvable.');
+    }
+
+    const response = await firstValueFrom(
+      this.httpService.get(apiUrl)
+    );
+
+    const externalEmployees = response.data;
+
+    if (!Array.isArray(externalEmployees)) {
+      throw new Error('La réponse de l’API doit être un tableau d’employés.');
+    }
+
+    let created = 0;
+    let updated = 0;
+    let skipped = 0;
+
+    // Évite de traiter plusieurs fois le même matricule dans la réponse API
+    const processedMatricules = new Set<string>();
+
+    for (const data of externalEmployees) {
+      const mapped = this.mapEmployee(data);
+
+      if (!mapped.matricule) {
+        skipped++;
+        continue;
+      }
+
+      const matricule = String(mapped.matricule).trim();
+
+      if (processedMatricules.has(matricule)) {
+        this.logger.warn(`Matricule dupliqué dans l'API : ${matricule}`);
+        skipped++;
+        continue;
+      }
+
+      processedMatricules.add(matricule);
+
+      const existing = await this.employeeRepository.findOne({
+        where: { matricule },
+      });
+
+      if (existing) {
+        // Préserve les informations internes qui ne viennent pas de l'API
+        Object.assign(existing, mapped);
+        await this.employeeRepository.save(existing);
+        updated++;
+      } else {
+        const employee = this.employeeRepository.create({
+          ...mapped,
+          matricule,
+          app_password: '',
+          onehr_password: '',
+        });
+
+        await this.employeeRepository.save(employee);
+        created++;
+      }
+    }
+
+    this.logger.log('Importation terminée.');
+
+    return {
+      message: 'Synchronisation terminée.',
+      totalReceived: externalEmployees.length,
+      totalProcessed: created + updated,
+      created,
+      updated,
+      skipped,
+    };
+  }
 
   async archiveEmployee(id: string, dor: any) {
     const employee = await this.employeeRepository.findOne({ where: { id } });
@@ -160,6 +419,20 @@ export class EmployeeService {
     return { "isEmployee": compare }
   }
 
+  async createOrGet(createEmployeeDto: CreateEmployeeDto) {
+    const employee = await this.employeeRepository.findOne({
+      where: {
+        matricule: createEmployeeDto.matricule
+      }
+    })
+    if (employee) return employee
+    return await this.employeeRepository.save({
+      ...createEmployeeDto,
+      app_password: "",
+      onehr_password: ""
+    });
+  }
+
   async create(createEmployeeDto: CreateEmployeeDto, res: any, req: any) {
     try {
       await this.employeeRepository.save(createEmployeeDto);
@@ -179,6 +452,8 @@ export class EmployeeService {
   }
 
   async updatePassword(data: { matricule: any; app_password: any; onehr_password: any; }) {
+    console.log("DATA:", data);
+
     const salt = await bcrypt.genSalt(10);
     const employee = await this.employeeRepository.findOne({ where: { matricule: data.matricule } });
     if (employee) {
@@ -1042,6 +1317,48 @@ export class EmployeeService {
     return results.map((res) => res.section);
   }
 
+  async findAllSectionsWithCount() {
+    return await this.employeeRepository
+      .createQueryBuilder('employee')
+      .select('employee.section', 'section')
+      .addSelect('COUNT(employee.id)', 'totalEmployees')
+      .where('employee.is_active = :isActive AND employee.is_deleted = :isDeleted', { isActive: true, isDeleted: false })
+      .groupBy('employee.section')
+      .orderBy('employee.section', 'ASC')
+      .getRawMany();
+  }
+
+  async findAllConsultationBySection(date: Date) {
+    const today = new Date(date);
+    today.setHours(0, 0, 0, 0);
+
+    const tomorrow = new Date(today);
+    tomorrow.setDate(today.getDate() + 1);
+
+    return await this.employeeRepository
+      .createQueryBuilder("employee")
+      .leftJoin(
+        "employee.smia_ostie",
+        "smia",
+        `
+      smia.status = :status
+      AND smia.date >= :today
+      AND smia.date < :tomorrow
+      `,
+        {
+          status: "approved",
+          today,
+          tomorrow
+        }
+      )
+      .select("employee.section", "section")
+      .addSelect("COUNT(DISTINCT employee.id)", "employees")
+      .addSelect("COUNT(DISTINCT smia.employee_matricule)", "consultation")
+      .where('employee.is_active = :isActive AND employee.is_deleted = :isDeleted', { isActive: true, isDeleted: false })
+      .groupBy("employee.section")
+      .getRawMany();
+  }
+
   async findAllDepartments(): Promise<string[]> {
     const results = await this.employeeRepository
       .createQueryBuilder('employee')
@@ -1066,9 +1383,21 @@ export class EmployeeService {
     return results.map((res) => res.line);
   }
 
+  async find(employeeId: string, select: string[]) {
+    return await this.employeeRepository
+      .createQueryBuilder('e')
+      .where(
+        'e.id = :id AND e.is_active = :isActive AND e.is_deleted = :isDeleted',
+        { id: employeeId, isActive: true, isDeleted: false },
+      )
+      // .andWhere('u.id IS NULL')
+      .select(select)
+      .take(10)
+      .getManyAndCount();
+  }
 
   findAll() {
-    return this.employeeRepository.find({ order: { matricule: 'ASC' } });
+    return this.employeeRepository.find({ order: { matricule: 'ASC' }, relations: { manager: true } });
   }
 
   findOne(id: string) {
@@ -1875,6 +2204,124 @@ export class EmployeeService {
     const daysTakenWithHoliday = holidays.length;
 
     return daysTakenWithHoliday;
+  }
+
+  async getNextFreeSlot() {
+    return await await this.employeeRepository.find({
+      where: { fingerprintId: Not(IsNull()) },
+      select: ['fingerprintId'],
+    });
+  }
+
+  async findOneByFingerprint(fingerprintId: number) {
+    return await this.employeeRepository.findOne({ where: { fingerprintId: fingerprintId } });
+  }
+
+  async findOneByUserId(idUser: string) {
+    return await this.employeeRepository.findOne({
+      where: { user: { id: idUser } },
+      relations: ['manager', 'user']
+    });
+  }
+
+  async save(employee: Employee) {
+    return await this.employeeRepository.save(employee)
+  }
+
+  async findOneActiveByMatricule(matricule: string) {
+    return await this.employeeRepository.findOne({
+      where: { matricule: matricule, is_active: true },
+      relations: ['manager']
+    });
+  }
+
+  async countAtiveEmployees() {
+    return await this.employeeRepository.count({
+      where: {
+        is_active: true,
+        // is_deleted: false,
+      },
+    });
+  }
+
+  async getOnGoingLeaves(date: Date) {
+    const dt = new Date(date).toISOString().split('T')[0];
+    return await this.employeeRepository
+      .createQueryBuilder('employee')
+      .innerJoin(
+        'employee.leaves',
+        'leave',
+        `
+      leave.status = :status
+      AND :today BETWEEN leave.start_date AND leave.end_date
+      `,
+        {
+          status: 'APPROVED',
+          today: dt,
+        },
+      )
+      .andWhere('employee.is_active = :is_active', {
+        is_active: true,
+      })
+      .andWhere('employee.is_deleted = :is_deleted', {
+        is_deleted: false,
+      })
+      .distinct(true)
+      .getCount();
+  }
+
+  async getSectionsList() {
+    return await this.employeeRepository
+      .createQueryBuilder("employee")
+      .select("employee.section", "section")
+      .addSelect("COUNT(employee.id)", "total")
+      .where('employee.is_active = :isActive AND employee.is_deleted = :isDeleted', { isActive: true, isDeleted: false })
+      .groupBy("employee.section")
+      .getRawMany();
+  }
+
+  async findEmployees(line?: string, section?: string, division?: string, site?: string, order?: FindOptionsOrderValue) {
+    return await this.employeeRepository.find({
+      where: {
+        line,
+        section,
+        division,
+        site,
+        is_active: true,
+        is_deleted: false
+      },
+      order: { matricule: order },
+    });
+  }
+
+  async findByManagerLineSection(managerId: string, line?: string, section?: string, division?: string, site?: string, order?: FindOptionsOrderValue) {
+    return await this.employeeRepository.find({
+      where: {
+        line,
+        section,
+        division,
+        site,
+        manager: { id: managerId },
+        is_active: true,
+        is_deleted: false
+      },
+      order: { matricule: order },
+    });
+  }
+
+  async findByManager(managerId: string) {
+    return await this.employeeRepository.find({
+      where: {
+        manager: {
+          id: managerId
+        },
+        is_active: true,
+        is_deleted: false
+      },
+      relations: {
+        manager: true
+      }
+    });
   }
 
   async findOneByMatricule(matricule: string) {

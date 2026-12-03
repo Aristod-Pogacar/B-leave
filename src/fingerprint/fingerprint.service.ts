@@ -1,33 +1,31 @@
 import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, IsNull, Not } from 'typeorm';
 import { Employee } from '../employee/entities/employee.entity';
+import { EmployeeService } from '../employee/employee.service';
 
 @Injectable()
 export class FingerprintService {
     constructor(
-        @InjectRepository(Employee)
-        private employeeRepo: Repository<Employee>,
+        private readonly employeeService: EmployeeService
     ) { }
 
     async findById(id: string): Promise<Employee | null> {
-        return this.employeeRepo.findOne({ where: { id } });
+        const employee = await this.employeeService.findOne(id)
+        return employee
     }
 
     async findByMatricule(matricule: string): Promise<Employee | null> {
-        return this.employeeRepo.findOne({ where: { matricule } });
+        const employee = await this.employeeService.findOneActiveByMatricule(matricule)
+        return employee;
     }
 
     async findByFingerprintId(fingerprintId: number): Promise<Employee | null> {
-        return this.employeeRepo.findOne({ where: { fingerprintId } });
+        const employee = await this.employeeService.findOneByFingerprint(fingerprintId)
+        return employee;
     }
 
     // Prochain slot libre (1-162) en tenant compte des slots déjà en DB
     async getNextFreeSlot(): Promise<number> {
-        const used = await this.employeeRepo.find({
-            where: { fingerprintId: Not(IsNull()) },
-            select: ['fingerprintId'],
-        });
+        const used = await this.employeeService.getNextFreeSlot();
         const usedSlots = new Set(used.map(e => e.fingerprintId));
         for (let i = 1; i <= 162; i++) {
             if (!usedSlots.has(i)) return i;
@@ -40,18 +38,18 @@ export class FingerprintService {
         fingerprintId: number,
         deviceId: string,
     ): Promise<Employee | null> {
-        const employee = await this.employeeRepo.findOne({ where: { matricule: matricule } });
+        const employee = await this.employeeService.findOneByMatricule(matricule);
         if (!employee) return null;
         employee.fingerprintId = fingerprintId;
         employee.deviceId = deviceId;
-        return this.employeeRepo.save(employee);
+        return this.employeeService.save(employee);
     }
 
     async clearFingerprintId(matricule: string): Promise<Employee | null> {
-        const employee = await this.employeeRepo.findOne({ where: { matricule: matricule } });
+        const employee = await this.employeeService.findOneByMatricule(matricule);
         if (!employee) return null;
         employee.fingerprintId = null;
         employee.deviceId = null;
-        return this.employeeRepo.save(employee);
+        return this.employeeService.save(employee);
     }
 }

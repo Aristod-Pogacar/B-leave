@@ -22,6 +22,7 @@ import { Holiday } from '../holiday/entities/holiday.entity';
 import { JwtService } from '@nestjs/jwt';
 import { CarriedForward } from '../carried-forward/entities/carried-forward.entity';
 import { CarriedForwardService } from '../carried-forward/carried-forward.service';
+import { HttpModule } from '@nestjs/axios';
 
 @Module({
   imports: [
@@ -37,6 +38,7 @@ import { CarriedForwardService } from '../carried-forward/carried-forward.servic
       Holiday,
       CarriedForward
     ]),
+    HttpModule
   ],
   controllers: [WithdrawController],
   providers: [

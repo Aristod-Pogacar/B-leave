@@ -24,12 +24,14 @@ import { Holiday } from '../holiday/entities/holiday.entity';
 import { HolidayService } from '../holiday/holiday.service';
 import { CarriedForwardService } from '../carried-forward/carried-forward.service';
 import { CarriedForward } from '../carried-forward/entities/carried-forward.entity';
+import { HttpModule } from '@nestjs/axios';
 
 
 @Module({
     imports: [
         ConfigModule.forRoot({ isGlobal: true }),
         TypeOrmModule.forFeature([Employee, Leave, User, History, Permission2h, SmiaOstie, User, Leave, EmployeeHistory, Holiday, CarriedForward]),
+        HttpModule
     ],
     controllers: [PuppeteerController],
     providers: [

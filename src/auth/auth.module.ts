@@ -16,9 +16,10 @@ import { HistoryService } from '../history/history.service';
 import { History } from '../history/entities/history.entity';
 import { Leave } from '../leave/entities/leave.entity';
 import { CarriedForward } from '../carried-forward/entities/carried-forward.entity';
+import { HttpModule } from '@nestjs/axios';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([User, Employee, EmployeeHistory, Holiday, History, Leave, CarriedForward])],
+  imports: [TypeOrmModule.forFeature([User, Employee, EmployeeHistory, Holiday, History, Leave, CarriedForward]), HttpModule],
   providers: [AuthService, UserService, MailService, JwtService, EmployeeService, EmployeeHistoryService, CryptoService, HolidayService, HistoryService],
   exports: [AuthService, UserService, MailService, JwtService, TypeOrmModule, EmployeeService, EmployeeHistoryService, CryptoService, HolidayService, HistoryService],
 })
