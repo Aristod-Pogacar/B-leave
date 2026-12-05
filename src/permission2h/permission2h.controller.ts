@@ -12,6 +12,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Permission2hCreatedEvent } from '../notification/events/permission-created.event';
 import { UserService } from '../user/user.service';
 import { LeaveStatus } from 'src/leave/entities/leave.entity';
+import * as express from 'express';
 
 @Controller('permission2h')
 export class Permission2hController {
@@ -163,13 +164,20 @@ export class Permission2hController {
   }
 
   @Post()
-  async create(@Body() createPermission2hDto: CreatePermission2hDto) {
-    const permission2h = await this.permission2hService.create(createPermission2hDto);
-    this.eventEmitter.emit(
-      'permission2h.created',
-      new Permission2hCreatedEvent(permission2h.id),
-    );
-    return permission2h;
+  async create(@Body() createPermission2hDto: CreatePermission2hDto, @Res() res: express.Response) {
+    this.permission2hService.create(createPermission2hDto).then((permission2h) => {
+      this.eventEmitter.emit(
+        'permission2h.created',
+        new Permission2hCreatedEvent(permission2h.id),
+      );
+      return res.status(200).send(permission2h);
+    }).catch((error) => {
+      if (error.message == `Employee with matricule ${createPermission2hDto.employee} not found`)
+        return res.status(404).send({
+          "status": "error",
+          "message": `Employee with matricule ${createPermission2hDto.employee} not found`
+        })
+    });
   }
 
   @Get('requests/:managerMatricule')

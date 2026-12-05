@@ -10,7 +10,7 @@ export const userSessionMiddleware = session({
     rolling: true,
 
     cookie: {
-        maxAge: 5 * 60 * 1000,
+        maxAge: 30 * 60 * 1000,
         httpOnly: true,
         // secure: process.env.NODE_ENV === 'production',
         secure: false,

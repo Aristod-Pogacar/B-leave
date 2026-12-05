@@ -301,6 +301,8 @@ export class Permission2hService {
   }
 
   async create(dto: CreatePermission2hDto) {
+    console.log("PERMISSION 2h:", dto);
+
     const employee = await this.employeeService.findOneByMatricule(dto.employee);
 
     if (!employee) {

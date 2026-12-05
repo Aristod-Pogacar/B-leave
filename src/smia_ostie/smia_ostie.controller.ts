@@ -2,7 +2,7 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards, Re
 import { SmiaOstieService } from './smia_ostie.service';
 import { CreateSmiaOstieDto } from './dto/create-smia_ostie.dto';
 import { UpdateSmiaOstieDto } from './dto/update-smia_ostie.dto';
-import { Response } from 'express';
+import * as express from 'express';
 import { RolesGuard } from '../user/role.guard';
 import { UserRole } from '../user/entities/user.entity';
 import { Roles } from '../user/role.decorator';
@@ -101,8 +101,13 @@ export class SmiaOstieController {
   }
 
   @Post()
-  create(@Body() createSmiaOstieDto: CreateSmiaOstieDto) {
-    return this.smiaOstieService.create(createSmiaOstieDto);
+  create(@Body() createSmiaOstieDto: CreateSmiaOstieDto, @Res() res: express.Response) {
+    console.log("CONSULTATION:", createSmiaOstieDto);
+
+    this.smiaOstieService.create(createSmiaOstieDto).then((consultation) => {
+      if (consultation.status && consultation.status === "error") return res.status(404).send(consultation)
+      return res.status(200).send(consultation);
+    }).catch((error) => res.status(404).send(error));
   }
 
   @Get()

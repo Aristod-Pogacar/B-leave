@@ -199,11 +199,19 @@ export class AppModule implements NestModule {
       .apply(SessionLocalsMiddleware, NotificationMiddleware)
       .exclude(
         {
-          path: 'security-account/(.*)',
+          path: 'security-account',
           method: RequestMethod.ALL,
         },
         {
-          path: 'security-permission2h/(.*)',
+          path: 'security-account/*',
+          method: RequestMethod.ALL,
+        },
+        {
+          path: 'security-permission2h',
+          method: RequestMethod.ALL,
+        },
+        {
+          path: 'security-permission2h/*',
           method: RequestMethod.ALL,
         },
       )

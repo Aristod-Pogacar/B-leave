@@ -10,11 +10,11 @@ export const securitySessionMiddleware = session({
     rolling: true,
 
     cookie: {
-        maxAge: 5 * 60 * 60 * 1000,
+        maxAge: 30 * 60 * 1000,
         httpOnly: true,
         // secure: process.env.NODE_ENV === 'production',
         secure: false,
         sameSite: 'lax',
-        path: '/security-account',
+        path: '/',
     },
 });

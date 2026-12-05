@@ -91,7 +91,13 @@ export class SecurityAccountController {
 
     return {
       message: 'Connexion réussie.',
-      account,
+      account: {
+        id: account.id,
+        username: account.username,
+        name: account.name,
+        firstname: account.firstname,
+        role: account.role,
+      },
     };
   }
 
@@ -126,8 +132,11 @@ export class SecurityAccountController {
 
   // SESSION COURANTE
   @Get('me')
-  @UseGuards(SecurityAuthGuard)
-  getCurrentAccount(@Req() req: express.Request) {
+  me(@Req() req: express.Request) {
+
+    if (!req.session.securityAccount) {
+      throw new UnauthorizedException('Session expirée.');
+    }
 
     return {
       account: req.session.securityAccount,
