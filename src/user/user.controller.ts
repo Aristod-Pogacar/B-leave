@@ -107,7 +107,6 @@ export class UserController {
       body.email,
       body.password,
     );
-    // console.log("USER", user)
 
     if (!user) {
       return res.status(401).json({ error: 'Invalid credentials' });
@@ -130,7 +129,7 @@ export class UserController {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
-    return res.status(200).json({ success: true });
+    return res.status(200).json({ success: true, login: body.login });
   }
 
   @Get('get-all-managers')
