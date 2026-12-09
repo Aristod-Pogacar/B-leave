@@ -143,7 +143,6 @@ export class SecurityAccountController {
     };
   }
 
-
   // FIND ALL
   @Get()
   @UseGuards(SecurityAuthGuard, SecurityAdminGuard)

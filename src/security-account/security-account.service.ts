@@ -53,6 +53,26 @@ export class SecurityAccountService {
     return result;
   }
 
+  // FIND ALL ACTIVE
+  async findAllActive() {
+    const accounts = await this.securityAccountRepository.find({
+      select: [
+        'id',
+        'name',
+        'firstname',
+        'username',
+        'telephone',
+        'email',
+        'role',
+        'site',
+      ],
+      where: { isActive: true },
+      order: { name: 'ASC' },
+    });
+
+    return accounts.map(({ password, ...account }) => account);
+  }
+
   // FIND ALL
   async findAll() {
     const accounts = await this.securityAccountRepository.find({
@@ -137,6 +157,25 @@ export class SecurityAccountService {
     const { password, ...result } = updatedAccount;
 
     return result;
+  }
+
+  // DESACTIVATE
+  async desactivate(id: string) {
+    const account = await this.securityAccountRepository.findOne({
+      where: { id },
+    });
+
+    if (!account) {
+      throw new NotFoundException('Compte introuvable.');
+    }
+
+    account.isActive = false
+
+    await this.securityAccountRepository.save(account);
+
+    return {
+      message: 'Compte desactivé avec succès.',
+    };
   }
 
   // REMOVE

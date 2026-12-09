@@ -75,7 +75,7 @@ export class SecurityAccountPageController {
         const userSite = req.session.user.site;
 
         const securityAccounts =
-            await this.securityAccountService.findAll();
+            await this.securityAccountService.findAllActive();
         const KEYS = Object.values(Site).map(val => {
             // On cherche la clé dans l'objet Site qui possède cette valeur
             const key = (Object.keys(Site) as (keyof typeof Site)[]).find(
@@ -214,7 +214,7 @@ export class SecurityAccountPageController {
         @Res() res: express.Response,
     ) {
 
-        await this.securityAccountService.remove(id);
+        await this.securityAccountService.desactivate(id);
 
         return res.redirect(
             '/superadmin/security-accounts',

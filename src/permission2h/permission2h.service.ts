@@ -159,7 +159,9 @@ export class Permission2hService {
 
     const query = this.permission2hRepository
       .createQueryBuilder('p')
-      .leftJoinAndSelect('p.employee', 'employee');
+      .leftJoinAndSelect('p.employee', 'employee')
+      .leftJoinAndSelect('p.exitSecurityAccount', 'exitSecurityAccount')
+      .leftJoinAndSelect('p.returnSecurityAccount', 'returnSecurityAccount');
 
     if (user.role === UserRole.MANAGER) {
       query.andWhere('employee.manager = :manager', { manager: user.employee.id });

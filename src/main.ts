@@ -44,28 +44,6 @@ async function bootstrap() {
     credentials: true,
   });
 
-  // // CORS
-  // app.enableCors({
-  //   origin: [
-  //     'http://localhost:5173',
-  //     'http://localhost:5174',
-  //     'http://localhost:5555',
-  //     'http://localhost:3000',
-  //     'http://192.168.137.243:5173',
-  //     'https://ton-frontend-react.mg',
-  //     'https://one-factory.vercel.app/',
-  //   ],
-  //   methods: [
-  //     'GET',
-  //     'POST',
-  //     'PUT',
-  //     'PATCH',
-  //     'DELETE',
-  //     'OPTIONS',
-  //   ],
-  //   credentials: true,
-  // });
-
   // VALIDATION
   app.useGlobalPipes(
     new ValidationPipe({
