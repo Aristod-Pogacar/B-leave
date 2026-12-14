@@ -1,0 +1,723 @@
+<%- include('partials/head.ejs') %>
+    <style>
+        /* FILTER TOGGLE */
+
+        .filter-chevron {
+            transition: transform 0.25s ease;
+            font-size: 15px;
+        }
+
+        /* Rotate arrow when opened */
+
+        #smiaFilters.show~.filter-chevron {
+            transform: rotate(180deg);
+        }
+
+        [data-bs-toggle="collapse"][aria-expanded="true"] .filter-chevron {
+            transform: rotate(180deg);
+        }
+
+        /* FILTER CONTENT */
+
+        #smiaFilters {
+            overflow: hidden;
+        }
+
+        #smiaFilters .form-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 7px;
+        }
+
+        #smiaFilters .form-control {
+            min-height: 42px;
+            border-radius: 7px;
+            font-size: 13px;
+        }
+
+        #smiaFilters .btn {
+            min-height: 42px;
+            border-radius: 7px;
+            font-size: 13px;
+        }
+    </style>
+
+    <body>
+        <%- include('partials/sidebar.ejs') %>
+            <%- include('partials/header.ejs') %>
+                <main class="nxl-container">
+                    <div class="nxl-content">
+                        <div class="page-header">
+                            <div class="page-header-left d-flex align-items-center">
+                                <div class="page-header-title">
+                                    <h5 class="m-b-10">B-Leave</h5>
+                                </div>
+                                <ul class="breadcrumb">
+                                    <li class="breadcrumb-item">Reception</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="main-content">
+
+                            <!-- Results -->
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-body border-bottom">
+                                    <div
+                                        class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+
+                                        <div>
+                                            <h3 class="fw-bold mb-1">
+                                                Employee Consultations
+                                            </h3>
+
+                                            <p class="text-muted mb-0">
+                                                Search, filter and export employee medical consultations.
+                                            </p>
+                                        </div>
+
+                                        <div class="d-flex gap-2">
+
+                                            <div class="badge bg-soft-primary text-primary px-3 py-2">
+                                                <%= total %> Records
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                                <div class="card-body border-bottom bg-light">
+
+                                    <!-- FILTER TOGGLE -->
+                                    <div class="d-flex align-items-center justify-content-between">
+
+                                        <button class="btn btn-light d-flex align-items-center gap-2" type="button"
+                                            id="smiaFilterToggle" aria-expanded="false">
+                                            <i class="feather-filter"></i>
+                                            <span>Filters</span>
+                                            <i class="feather-chevron-down filter-chevron"></i>
+                                        </button>
+
+                                        <span class="text-muted small">
+                                            Search by employee or date
+                                        </span>
+
+                                    </div>
+
+                                    <!-- COLLAPSIBLE FILTERS -->
+                                    <div class="collapse" id="smiaFilters">
+
+                                        <div class="pt-4">
+
+                                            <form method="GET" action="/smia-ostie/list">
+
+                                                <div class="row g-3">
+
+                                                    <div class="col-lg-4">
+                                                        <label class="form-label">
+                                                            Employee Search
+                                                        </label>
+
+                                                        <input type="text" name="search" class="form-control"
+                                                            placeholder="Employee ID, employee name..."
+                                                            value="<%= search %>">
+                                                    </div>
+
+                                                    <div class="col-lg-3">
+                                                        <label class="form-label">
+                                                            Start Date
+                                                        </label>
+
+                                                        <input type="date" name="startDate" class="form-control"
+                                                            value="<%= startDate %>">
+                                                    </div>
+
+                                                    <div class="col-lg-3">
+                                                        <label class="form-label">
+                                                            End Date
+                                                        </label>
+
+                                                        <input type="date" name="endDate" class="form-control"
+                                                            value="<%= endDate %>">
+                                                    </div>
+
+                                                    <div class="col-lg-2 d-flex align-items-end">
+
+                                                        <button type="submit" class="btn btn-primary w-100">
+                                                            <i class="feather-search me-2"></i>
+                                                            Search
+                                                        </button>
+
+                                                    </div>
+
+                                                </div>
+
+                                                <div class="mt-3">
+
+                                                    <a href="/smia-ostie/list" class="btn btn-light">
+                                                        <i class="feather-rotate-ccw me-2"></i>
+                                                        Reset Filters
+                                                    </a>
+
+                                                </div>
+
+                                            </form>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+                                <!-- <div class="card-header bg-transparent border-bottom">
+
+                                    <div class="d-flex justify-content-between align-items-center">
+
+                                        <div>
+                                            <h5 class="mb-0">
+                                                Consultation Records
+                                            </h5>
+
+                                            <small class="text-muted">
+                                                <%= total %> consultation(s) found
+                                            </small>
+                                        </div>
+
+                                    </div> -->
+
+                                <!-- </div> -->
+
+                                <div class="card-body p-0">
+
+                                    <div
+                                        class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3 py-2 px-5">
+
+                                        <!-- SEARCH -->
+                                        <div class="smia-search">
+                                            <i class="feather-search"></i>
+                                            <input type="text" id="smiaSearch" class="form-control"
+                                                placeholder="Search employee, ID, reason...">
+                                        </div>
+
+                                        <!-- FILTERS -->
+                                        <div class="btn-group smia-filters" role="group">
+
+                                            <button type="button" class="btn btn-primary active" data-filter="all">
+                                                All
+                                            </button>
+
+                                            <button type="button" class="btn btn-outline-primary" data-filter="called">
+                                                <i class="feather-phone me-1"></i>
+                                                Called
+                                            </button>
+
+                                            <button type="button" class="btn btn-outline-primary" data-filter="gone">
+                                                <i class="feather-log-out me-1"></i>
+                                                Gone
+                                            </button>
+
+                                        </div>
+
+                                        <!-- COUNTER -->
+                                        <div class="text-muted small" id="smiaCounter">
+                                            0 employees
+                                        </div>
+
+                                    </div>
+
+                                    <div class="table-responsive smia-table-wrapper">
+
+                                        <table class="table table-hover align-middle mb-0 smia-table" id="smiaTable">
+
+                                            <thead>
+                                                <tr>
+                                                    <th class="col-employee-id">Employee ID</th>
+                                                    <th class="col-employee">Employee</th>
+                                                    <th class="col-date">Date</th>
+                                                    <th class="col-reason">Reason</th>
+                                                    <th class="col-state">State</th>
+                                                    <th class="col-actions text-center">Actions</th>
+                                                </tr>
+                                            </thead>
+
+                                            <tbody>
+
+                                                <% data.forEach(d=> { %>
+
+                                                    <tr class="smia-row"
+                                                        data-called="<%= d.called ? 'true' : 'false' %>"
+                                                        data-gone="<%= d.gone ? 'true' : 'false' %>"
+                                                        data-search="<%= `${d.employee.matricule} ${d.employee.name} ${d.employee.firstname} ${d.reason || ''}`.toLowerCase() %>">
+
+                                                        <td class="col-employee-id">
+                                                            <span class="fw-semibold">
+                                                                <%= d.employee.matricule %>
+                                                            </span>
+                                                        </td>
+
+                                                        <td class="col-employee">
+                                                            <div class="fw-semibold employee-name">
+                                                                <%= d.employee.name %>
+                                                                    <%= d.employee.firstname %>
+                                                            </div>
+                                                        </td>
+
+                                                        <td class="col-date">
+                                                            <%= d.date.toLocaleDateString('en-GB', { weekday: 'short' ,
+                                                                year: 'numeric' , month: 'short' , day: 'numeric' }) %>
+                                                        </td>
+
+                                                        <td class="col-reason">
+                                                            <span class="reason-text">
+                                                                <%= d.reason %>
+                                                            </span>
+                                                        </td>
+
+                                                        <!-- STATE -->
+                                                        <td class="col-state">
+                                                            <div class="d-flex flex-column align-items-start gap-1">
+
+                                                                <% if (d.called) { %>
+                                                                    <span class="badge bg-soft-success text-success">
+                                                                        <i class="feather-check-circle me-1"></i>
+                                                                        Called
+                                                                    </span>
+                                                                    <% } else { %>
+                                                                        <span
+                                                                            class="badge bg-soft-secondary text-secondary">
+                                                                            <i class="feather-clock me-1"></i>
+                                                                            Not called
+                                                                        </span>
+                                                                        <% } %>
+
+                                                                            <% if (d.gone) { %>
+                                                                                <span
+                                                                                    class="badge bg-soft-success text-success">
+                                                                                    <i class="feather-log-out me-1"></i>
+                                                                                    Gone
+                                                                                </span>
+                                                                                <% } else { %>
+                                                                                    <span
+                                                                                        class="badge bg-soft-secondary text-secondary">
+                                                                                        <i
+                                                                                            class="feather-user me-1"></i>
+                                                                                        Not gone
+                                                                                    </span>
+                                                                                    <% } %>
+
+                                                            </div>
+                                                        </td>
+
+                                                        <!-- ACTIONS -->
+                                                        <td class="col-actions m-0 p-0">
+                                                            <div class="d-flex justify-content-center gap-2">
+
+                                                                <% if (!d.called) { %>
+                                                                    <button type="button"
+                                                                        class="btn btn-sm btn-primary p-3 m-0"
+                                                                        onclick="updateSmiaOstie('<%= d.id %>', 'call', this)">
+                                                                        <i class="feather-phone me-1"></i>
+                                                                        Call
+                                                                    </button>
+                                                                    <% } %>
+
+                                                                        <% if (!d.gone) { %>
+                                                                            <button type="button"
+                                                                                class="btn btn-sm btn-danger p-3"
+                                                                                onclick="updateSmiaOstie('<%= d.id %>', 'gone', this)">
+                                                                                <i class="feather-log-out me-1"></i>
+                                                                                Gone
+                                                                            </button>
+                                                                            <% } %>
+
+                                                            </div>
+                                                        </td>
+
+                                                    </tr>
+
+                                                    <% }) %>
+
+                                                        <% if (data.length===0) { %>
+
+                                                            <tr>
+                                                                <td colspan="6" class="text-center py-5">
+                                                                    <i class="feather-inbox fs-1 text-muted"></i>
+
+                                                                    <div class="mt-2 text-muted">
+                                                                        No consultation records found
+                                                                    </div>
+                                                                </td>
+                                                            </tr>
+
+                                                            <% } %>
+
+                                            </tbody>
+
+                                        </table>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="card-footer bg-white">
+
+                                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                                        <small class="text-muted">
+                                            Total: <strong>
+                                                <%= total %>
+                                            </strong> record(s)
+                                        </small>
+
+                                        <!-- Pagination ici sans modification -->
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <!-- Export -->
+                            <div class="card border-0 shadow-sm mt-4">
+
+                                <div class="card-body">
+
+                                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                                        <div>
+
+                                            <h6 class="mb-1">
+                                                Export Data
+                                            </h6>
+
+                                            <small class="text-muted">
+                                                Download filtered consultation records.
+                                            </small>
+
+                                        </div>
+
+                                        <form action="/smia-ostie/export" method="get">
+
+                                            <input type="hidden" name="search" value="<%= search %>">
+                                            <input type="hidden" name="startDate" value="<%= startDate %>">
+                                            <input type="hidden" name="endDate" value="<%= endDate %>">
+
+                                            <button class="btn btn-success" type="submit">
+
+                                                <i class="feather-download me-2"></i>
+                                                Export Excel
+
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+                    <%- include('partials/footer.ejs') %>
+                </main>
+                <script>
+
+                    async function updateSmiaOstie(id, action, button) {
+                        if (button.disabled) return;
+
+                        const originalContent = button.innerHTML;
+
+                        button.disabled = true;
+                        button.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+                        const url = `/smia-ostie/${action}/${id}?url=/`
+                        console.log("URL:", url);
+
+
+                        try {
+                            const response = await fetch(url, {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json'
+                                }
+                            });
+
+                            if (!response.ok) {
+                                throw new Error('Request failed');
+                            }
+
+                            // Actualiser les données après succès
+                            window.location.reload();
+
+                        } catch (error) {
+                            console.error(error);
+
+                            button.disabled = false;
+                            button.innerHTML = originalContent;
+
+                            alert('An error occurred. Please try again.');
+                        }
+                    }
+
+                    document.addEventListener('DOMContentLoaded', () => {
+
+                        const searchInput = document.getElementById('smiaSearch');
+                        const filterButtons = document.querySelectorAll('[data-filter]');
+                        const table = document.getElementById('smiaTable');
+                        const counter = document.getElementById('smiaCounter');
+
+                        // Vérification des éléments
+                        if (!table || !searchInput || !counter) {
+                            console.error('SMIA: Search, table or counter element not found.');
+                            return;
+                        }
+
+                        const tbody = table.tBodies[0];
+
+                        if (!tbody) {
+                            console.error('SMIA: Table tbody not found.');
+                            return;
+                        }
+
+                        // Récupérer toutes les lignes initiales
+                        const rows = Array.from(tbody.querySelectorAll('.smia-row'));
+
+                        let currentFilter = 'all';
+
+                        function filterSmia() {
+
+                            const search = searchInput.value.trim().toLowerCase();
+
+                            let filteredRows = rows.filter(row => {
+
+                                const called = row.dataset.called === 'true';
+                                const gone = row.dataset.gone === 'true';
+
+                                const searchData = row.dataset.search || '';
+
+                                const matchesSearch = searchData.includes(search);
+
+                                let matchesFilter = true;
+
+                                if (currentFilter === 'called') {
+                                    matchesFilter = called;
+                                }
+                                else if (currentFilter === 'gone') {
+                                    matchesFilter = gone;
+                                }
+
+                                return matchesSearch && matchesFilter;
+
+                            });
+
+                            // Masquer toutes les lignes
+                            rows.forEach(row => {
+                                row.style.display = 'none';
+                            });
+
+                            // Réorganiser uniquement pour ALL
+                            if (currentFilter === 'all') {
+                                filteredRows.forEach(row => {
+                                    tbody.appendChild(row);
+                                });
+                            }
+
+                            // Afficher les résultats
+                            filteredRows.forEach(row => {
+                                row.style.display = 'table-row';
+                            });
+
+                            // Compteur
+                            counter.textContent = `${filteredRows.length} / ${rows.length} employees`;
+
+                        }
+
+                        // Recherche dynamique
+                        searchInput.addEventListener('input', filterSmia);
+
+                        // Boutons de filtre
+                        filterButtons.forEach(button => {
+
+                            button.addEventListener('click', () => {
+
+                                currentFilter = button.dataset.filter;
+
+                                filterButtons.forEach(btn => {
+                                    btn.classList.remove('btn-primary', 'active');
+                                    btn.classList.add('btn-outline-primary');
+                                });
+
+                                button.classList.remove('btn-outline-primary');
+                                button.classList.add('btn-primary', 'active');
+
+                                filterSmia();
+
+                            });
+
+                        });
+
+                        // Initialisation
+                        filterSmia();
+
+                        console.log(`SMIA: ${rows.length} records loaded.`);
+
+                    });
+
+                </script>
+                <script>
+                    document.addEventListener('DOMContentLoaded', () => {
+
+                        const toggleButton = document.getElementById('smiaFilterToggle');
+                        const filters = document.getElementById('smiaFilters');
+
+                        if (!toggleButton || !filters) return;
+
+                        toggleButton.addEventListener('click', () => {
+
+                            const isOpen = filters.classList.contains('show');
+
+                            filters.classList.toggle('show', !isOpen);
+
+                            toggleButton.setAttribute(
+                                'aria-expanded',
+                                String(!isOpen)
+                            );
+
+                        });
+
+                    });
+                </script>
+                <style>
+                    /* TABLE CONTAINER */
+                    .smia-table-wrapper {
+                        width: 100%;
+                        overflow-x: auto;
+                        overflow-y: hidden;
+                        -webkit-overflow-scrolling: touch;
+                    }
+
+                    /* TABLE */
+                    .smia-table {
+                        width: 100%;
+                        min-width: 950px;
+                        table-layout: fixed;
+                        margin-bottom: 0;
+                    }
+
+                    /* EMPLOYEE ID */
+                    .smia-table .col-employee-id {
+                        width: 150px;
+                        white-space: nowrap;
+                    }
+
+                    /* EMPLOYEE */
+                    .smia-table .col-employee {
+                        width: 150px;
+                        min-width: 130px;
+                    }
+
+                    /* DATE */
+                    .smia-table .col-date {
+                        width: 145px;
+                        white-space: nowrap;
+                    }
+
+                    /* REASON */
+                    .smia-table .col-reason {
+                        width: 130px;
+                        overflow-wrap: break-word;
+                    }
+
+                    /* STATE */
+                    .smia-table .col-state {
+                        width: 125px;
+                    }
+
+                    /* ACTIONS */
+                    .smia-table .col-actions {
+                        width: 220px;
+                        white-space: nowrap;
+                    }
+
+                    /* EMPLOYEE NAME */
+                    .smia-table .employee-name {
+                        white-space: normal;
+                        overflow-wrap: anywhere;
+                        line-height: 1.5;
+                    }
+
+                    /* REASON TEXT */
+                    .smia-table .reason-text {
+                        display: block;
+                        white-space: normal;
+                        overflow-wrap: anywhere;
+                    }
+
+                    /* SCROLLBAR */
+                    .smia-table-wrapper::-webkit-scrollbar {
+                        height: 8px;
+                    }
+
+                    .smia-table-wrapper::-webkit-scrollbar-track {
+                        background: #f1f1f1;
+                        border-radius: 10px;
+                    }
+
+                    .smia-table-wrapper::-webkit-scrollbar-thumb {
+                        background: #b8b8b8;
+                        border-radius: 10px;
+                    }
+
+                    .smia-table-wrapper::-webkit-scrollbar-thumb:hover {
+                        background: #888;
+                    }
+
+                    /* SEARCH */
+                    .smia-search {
+                        position: relative;
+                        width: 320px;
+                        max-width: 100%;
+                    }
+
+                    .smia-search i {
+                        position: absolute;
+                        left: 13px;
+                        top: 50%;
+                        transform: translateY(-50%);
+                        color: #8b8b8b;
+                        z-index: 2;
+                    }
+
+                    .smia-search input {
+                        padding-left: 38px;
+                        height: 42px;
+                        border-radius: 8px;
+                        font-size: 13px;
+                    }
+
+                    /* FILTER BUTTONS */
+                    .smia-filters .btn {
+                        font-size: 13px;
+                        font-weight: 500;
+                        padding: 10px 16px;
+                    }
+
+                    /* RESPONSIVE */
+                    @media (max-width: 576px) {
+
+                        .smia-search {
+                            width: 100%;
+                        }
+
+                        .smia-filters {
+                            width: 100%;
+                        }
+
+                        .smia-filters .btn {
+                            flex: 1;
+                        }
+
+                    }
+                </style>
+    </body>

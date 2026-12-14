@@ -18,7 +18,7 @@ export class SmiaOstieController {
 
   @Get('export')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.HR_LEAD, UserRole.HEAD_HR, UserRole.HR_MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.HR_LEAD, UserRole.HEAD_HR, UserRole.HR_MANAGER, UserRole.RECEPTIONNIST)
   async export(
     @Res() res: any,
     @Req() req,
@@ -34,7 +34,7 @@ export class SmiaOstieController {
 
   @Get('list')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.HR_LEAD, UserRole.MANAGER, UserRole.PAYROLL, UserRole.HEAD_HR, UserRole.HR_MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.HR_LEAD, UserRole.MANAGER, UserRole.PAYROLL, UserRole.HEAD_HR, UserRole.HR_MANAGER, UserRole.RECEPTIONNIST)
   @Render('medical-service')
   async getMedicalService(
     @Req() req,
@@ -80,7 +80,7 @@ export class SmiaOstieController {
 
   @Get('add')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN)
+  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.RECEPTIONNIST)
   @Render('add-medical-service')
   async getAddMedicalService(
     @Req() req,
@@ -91,9 +91,29 @@ export class SmiaOstieController {
     };
   }
 
+  @Post('call/:id')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.RECEPTIONNIST)
+  async call(@Res() res: any, @Param('id') id: string, @Query('url') url: string = '/smia-ostie/list') {
+    console.log("CALLED:", id);
+
+    await this.smiaOstieService.call(id);
+    const message = "Employee called.";
+    res.redirect(`${url}?message=${message}`);
+  }
+
+  @Post('gone/:id')
+  @UseGuards(RolesGuard)
+  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.RECEPTIONNIST)
+  async gone(@Res() res: any, @Param('id') id: string, @Query('url') url: string = '/smia-ostie/list') {
+    await this.smiaOstieService.gone(id);
+    const message = "Employee gone.";
+    res.redirect(`${url}?message=${message}`);
+  }
+
   @Post('add')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN)
+  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.RECEPTIONNIST)
   async add(@Res() res: any, @Body() createSmiaOstieDto: CreateSmiaOstieDto) {
     await this.smiaOstieService.create(createSmiaOstieDto);
     const message = "Employee consulation added successfully.";

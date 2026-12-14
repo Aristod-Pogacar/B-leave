@@ -16,34 +16,6 @@ export class AuthService {
         private readonly jwtService: JwtService,
     ) { }
 
-    // async register(email: any, password: any, name: any, firstName: any, phone: any, role: any, res: any) {
-    //     const existing = await this.userRepo.findOne({ where: { email } });
-
-    //     if (existing) {
-    //         return res.status(400).redirect('/auth/register?error=emailAlreadyExists');
-    //     }
-
-    //     const hashedPassword = await bcrypt.hash(password, 10);
-
-    //     const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
-
-    //     const user = this.userRepo.create({
-    //         email,
-    //         password: hashedPassword,
-    //         name,
-    //         firstName,
-    //         phone,
-    //         role,
-    //         verificationCode,
-    //     });
-
-    //     await this.userRepo.save(user);
-
-    //     await this.mailService.sendVerificationEmail(user.email, verificationCode);
-
-    //     return res.status(200).redirect('/auth/login?message=checkYourEmailForVerificationCode');
-    // }
-
     async getEmailOrMatricule(login: any) {
         if (
             login === process.env.SUPERADMIN_EMAIL

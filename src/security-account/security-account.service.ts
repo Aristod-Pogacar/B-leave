@@ -30,7 +30,7 @@ export class SecurityAccountService {
 
     // Vérifier si le username existe déjà
     const existingAccount = await this.securityAccountRepository.findOne({
-      where: { username },
+      where: { username, isActive: true },
     });
 
     if (existingAccount) {
@@ -86,6 +86,9 @@ export class SecurityAccountService {
         'role',
         'site',
       ],
+      where: {
+        isActive: false
+      },
       order: { name: 'ASC' },
     });
 
@@ -126,7 +129,7 @@ export class SecurityAccountService {
       editSecurityAccountDto.username !== account.username
     ) {
       const existingAccount = await this.securityAccountRepository.findOne({
-        where: { username: editSecurityAccountDto.username },
+        where: { username: editSecurityAccountDto.username, isActive: true },
       });
 
       if (existingAccount) {
@@ -217,7 +220,7 @@ export class SecurityAccountService {
   async login(username: string, password: string) {
 
     const account = await this.securityAccountRepository.findOne({
-      where: { username },
+      where: { username, isActive: true },
     });
 
     if (!account) {

@@ -14,7 +14,7 @@ export class MedicalServiceController {
 
   @Get('list')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.PAYROLL, UserRole.HR_LEAD, UserRole.HEAD_HR, UserRole.HR_MANAGER)
+  @Roles(UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.PAYROLL, UserRole.HR_LEAD, UserRole.HEAD_HR, UserRole.HR_MANAGER, UserRole.RECEPTIONNIST)
   @Render('medical-service-setting')
   async getMedicalService(@Req() req, @Query('search') search: string = '', @Query('page') page: number = 1) {
     const limit = 20;
@@ -43,7 +43,7 @@ export class MedicalServiceController {
 
   @Get('new-medical-service')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.PAYROLL)
+  @Roles(UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.PAYROLL, UserRole.RECEPTIONNIST)
   @Render('new-medical-service')
   async getNewMedicalService(@Req() req) {
     return {
@@ -54,7 +54,7 @@ export class MedicalServiceController {
 
   @Post('new-medical-service')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.PAYROLL)
+  @Roles(UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.PAYROLL, UserRole.RECEPTIONNIST)
   async postNewMedicalService(@Req() req, @Body() body: CreateMedicalServiceDto, @Res() res: any) {
     if (body.name == "") {
       return res.render('new-medical-service', {
@@ -82,7 +82,7 @@ export class MedicalServiceController {
 
   @Get('edit-medical-service/:id')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.PAYROLL)
+  @Roles(UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.PAYROLL, UserRole.RECEPTIONNIST)
   @Render('edit-medical-service')
   async getEditMedicalService(@Req() req, @Param('id') id: string) {
     const medicalService = await this.medicalServiceService.findOne(id);
@@ -95,7 +95,7 @@ export class MedicalServiceController {
 
   @Post('edit-medical-service/:id')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.PAYROLL, UserRole.SUPERADMIN)
+  @Roles(UserRole.ADMIN, UserRole.PAYROLL, UserRole.SUPERADMIN, UserRole.RECEPTIONNIST)
   async postEditMedicalService(@Req() req, @Param('id') id: string, @Body() body: UpdateMedicalServiceDto, @Res() res: any) {
     if (body.name == "") {
       return res.render('edit-medical-service', {
@@ -123,7 +123,7 @@ export class MedicalServiceController {
 
   @Post("delete-medical-service/:id")
   @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.PAYROLL, UserRole.SUPERADMIN)
+  @Roles(UserRole.ADMIN, UserRole.PAYROLL, UserRole.SUPERADMIN, UserRole.RECEPTIONNIST)
   async deleteMedicalService(@Req() req, @Param('id') id: string, @Res() res: any) {
     const medicalService = await this.medicalServiceService.findOne(id);
     if (!medicalService) {

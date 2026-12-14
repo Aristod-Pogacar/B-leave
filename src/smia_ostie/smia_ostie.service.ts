@@ -116,8 +116,6 @@ export class SmiaOstieService {
       .leftJoinAndSelect('ms.employee', 'employee')
     // .andWhere('employee.site IN (:...sites)', { sites: allowedSites });
 
-    console.log("ALLOWED SITES:", allowedSites)
-
     if (search && search.trim() !== '') {
       query.andWhere(
         '(employee.matricule LIKE :s OR employee.name LIKE :s OR employee.firstname LIKE :s)',
@@ -138,8 +136,6 @@ export class SmiaOstieService {
       .skip((page - 1) * limit)
       .take(limit)
       .getMany();
-
-    console.log("CONSULTATION:", data)
 
     return { data, total, totalPages: Math.ceil(total / limit) };
   }
@@ -264,6 +260,31 @@ export class SmiaOstieService {
     }
 
     return consultation;
+  }
+
+  async gone(id) {
+    const consultation = await this.SmiaOstieRepo.findOne({
+      where: {
+        id
+      }
+    })
+    if (!consultation) return null;
+    consultation.gone = true
+    return await this.SmiaOstieRepo.save(consultation);
+  }
+
+  async call(id) {
+    const consultation = await this.SmiaOstieRepo.findOne({
+      where: {
+        id
+      }
+    })
+    console.log("BEFORE:", consultation);
+    if (!consultation) return null;
+    consultation.called = true
+    console.log("AFTER:", consultation);
+
+    return await this.SmiaOstieRepo.save(consultation);
   }
 
   async findAll() {

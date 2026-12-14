@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Render, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query, Render, Req, Res, UseGuards } from '@nestjs/common';
 import { AppService } from './app.service';
 import * as express from 'express';
 import { AuthService } from './auth/auth.service';
@@ -61,8 +61,50 @@ export class AppController {
 
   @UseGuards(AuthGuard)
   @Get()
-  @Render('index')
-  async getHello(@I18n() i18n: I18nContext, @Req() req: any) {
+  // @Render('index')
+  async getHello(
+    @I18n() i18n: I18nContext,
+    @Req() req: any,
+    @Res() res: express.Response,
+    @Query('search') search: string = '',
+    @Query('page') page: number = 1,
+    @Query('startDate') startDate: string = new Date().toISOString().split('T')[0],
+    @Query('endDate') endDate: string = new Date().toISOString().split('T')[0],
+  ) {
+    if (req.session.user.role == UserRole.RECEPTIONNIST) {
+      const limit = 20;
+      const { data, total, totalPages } = await this.smiaOstieService.paginateMedicalService(
+        search,
+        Number(page),
+        limit,
+        req.session.user,
+        startDate,
+        endDate,
+      );
+
+      const currentPage = Number(page);
+      const maxButtons = 7;
+      let startPage = Math.max(1, currentPage - Math.floor(maxButtons / 2));
+      let endPage = startPage + maxButtons - 1;
+
+      if (endPage > totalPages) {
+        endPage = totalPages;
+        startPage = Math.max(1, endPage - maxButtons + 1);
+      }
+      return res.render('reception', {
+        title: 'Accueil',
+        data,
+        search,
+        startDate,
+        endDate,
+        total,
+        totalPages,
+        startPage,
+        endPage,
+        currentPage,
+        user: req.session.user,
+      })
+    }
     const date = new Date();
     const activeEmployees = await this.employeeService.getActiveEmployeesNotOnLeave(date);
     const onLeaveEmployees = await this.employeeService.getEmployeesOnLeave(date);
@@ -120,7 +162,7 @@ export class AppController {
       return key;
     });
 
-    return { t: (key: string) => i18n.t(key), title: 'Dashboard', activeEmployees, onLeaveEmployees, totalEmployees, diff, status, currentRate, lastRate, variation, ongoingLeaves, approvedLeaves, totalLeaves, approvalRate, pendingLeaves, totalLeaves2, pendingRate, monthlyStats, leaveTypes, leaveStatus, managerStats, sectionStats, medicalStats, medicalByManagerStats, userStats, departementList, divisionList, sectionList, lineList, KEYS, allowedSites, employeesBySection, absenceRateBySection, monthlyGlobalAbsenceRate, ongoingLeavesBySection, pendingLeavesBySection };
+    return res.render('index', { t: (key: string) => i18n.t(key), title: 'Dashboard', activeEmployees, onLeaveEmployees, totalEmployees, diff, status, currentRate, lastRate, variation, ongoingLeaves, approvedLeaves, totalLeaves, approvalRate, pendingLeaves, totalLeaves2, pendingRate, monthlyStats, leaveTypes, leaveStatus, managerStats, sectionStats, medicalStats, medicalByManagerStats, userStats, departementList, divisionList, sectionList, lineList, KEYS, allowedSites, employeesBySection, absenceRateBySection, monthlyGlobalAbsenceRate, ongoingLeavesBySection, pendingLeavesBySection });
   }
 
   @Get('login')

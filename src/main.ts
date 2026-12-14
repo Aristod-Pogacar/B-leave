@@ -15,6 +15,7 @@ import {
 import {
   securitySessionMiddleware
 } from './common/middleware/security-session.middleware';
+import { ConfigService } from '@nestjs/config';
 
 
 async function bootstrap() {
@@ -52,6 +53,7 @@ async function bootstrap() {
     }),
   );
 
+  const configService = app.get(ConfigService);
   // SELECTION DES SESSIONS
   app.use((req: any, res: any, next: any) => {
 
@@ -69,6 +71,7 @@ async function bootstrap() {
   // VARIABLES EJS
   app.use((req: any, res: any, next: any) => {
     res.locals.user = req.session?.user ?? null;
+    res.locals.FLASK_API_URL = configService.get<string>('FLASK_API_URL');
     next();
   });
 

@@ -141,11 +141,7 @@ export class UserController {
   }
 
   @Get('search-manager')
-  // @UseGuards(AuthGuard)
-  // @UseGuards(RolesGuard)
-  // @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.PAYROLL)
   async searchManager(@Req() req: any, @Query('search') search: string) {
-    // return await this.userService.searchManager(Site.MADA, search);
     return await this.userService.searchManager(req.session.user.site, search);
   }
 
@@ -361,7 +357,7 @@ export class UserController {
 
   @UseGuards(AuthGuard)
   @UseGuards(RolesGuard)
-  @Roles(UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.HR_LEAD, UserRole.MANAGER, UserRole.PAYROLL, UserRole.HEAD_HR, UserRole.HR_MANAGER)
+  @Roles(UserRole.SUPERADMIN, UserRole.ADMIN, UserRole.HR_LEAD, UserRole.MANAGER, UserRole.PAYROLL, UserRole.HEAD_HR, UserRole.HR_MANAGER, UserRole.RECEPTIONNIST)
   @Post('save-profile')
   async saveMyProfile(@Body() updateUserDto: UpdateUserDto, @Res() res: any, @Req() req: any) {
     const user = await this.userService.findOne(req.session.user.id);

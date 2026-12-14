@@ -7,6 +7,7 @@ import { Entity, PrimaryGeneratedColumn, Column, OneToMany, ManyToOne, OneToOne,
 export enum UserRole {
     // USER = 'USER',
     ADMIN = 'ADMIN',
+    RECEPTIONNIST = 'RECEPTIONNIST',
     // HR_ADMIN = 'HR_ADMIN',
     HR_LEAD = 'HR_LEAD',
     // HEAD_HR = 'HEAD_HR',

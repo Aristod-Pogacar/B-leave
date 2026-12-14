@@ -1,4 +1,5 @@
-import { IsNotEmpty, IsOptional, IsString } from "class-validator";
+import { IsEnum, IsNotEmpty, IsOptional, IsString } from "class-validator";
+import { UserRole } from "../entities/user.entity";
 
 export class UpdateUserDto {
 
@@ -9,4 +10,7 @@ export class UpdateUserDto {
     @IsString()
     @IsNotEmpty()
     email: string;
+
+    @IsEnum(UserRole)
+    role: UserRole;
 }

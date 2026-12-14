@@ -72,6 +72,8 @@ export class SecurityAccountController {
       name: account.name,
       firstname: account.firstname,
       role: account.role,
+      email: account.email,
+      telephone: account.telephone,
     };
 
     // Sauvegarde de la session
@@ -96,6 +98,8 @@ export class SecurityAccountController {
         username: account.username,
         name: account.name,
         firstname: account.firstname,
+        email: account.email,
+        telephone: account.telephone,
         role: account.role,
       },
     };

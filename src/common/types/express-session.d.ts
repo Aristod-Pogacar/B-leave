@@ -10,6 +10,8 @@ declare module 'express-session' {
             username: string;
             name: string;
             firstname?: string;
+            email?: string;
+            telephone?: string;
             role: SecurityRole;
         };
     }

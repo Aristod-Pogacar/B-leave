@@ -224,7 +224,7 @@ export class EmployeeService {
   async importEmployees() {
     this.logger.log('Début de l’importation des employés...');
 
-    const apiUrl = process.env.EMPLOYEE_API_URL;
+    const apiUrl = `${process.env.FLASK_API_URL}/api/employee/full-info`;
 
     if (!apiUrl) {
       throw new Error('EMPLOYEE_API_URL est introuvable.');

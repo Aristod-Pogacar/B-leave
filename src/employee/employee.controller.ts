@@ -66,7 +66,7 @@ export class EmployeeController {
 
   @Get('details/:id')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.MANAGER, UserRole.PAYROLL, UserRole.HR_LEAD, UserRole.PRODUCTION_MANAGER, UserRole.HEAD_HR, UserRole.HR_MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.MANAGER, UserRole.PAYROLL, UserRole.HR_LEAD, UserRole.PRODUCTION_MANAGER, UserRole.HEAD_HR, UserRole.HR_MANAGER, UserRole.RECEPTIONNIST)
   @Render('employee')
   async getEmployee(@Param('id') id: string, @Req() req: any) {
     const employee = await this.employeeService.findOne(id);
@@ -101,7 +101,7 @@ export class EmployeeController {
 
   @Get('list')
   @UseGuards(RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.HR_LEAD, UserRole.MANAGER, UserRole.PAYROLL, UserRole.PRODUCTION_MANAGER, UserRole.HEAD_HR, UserRole.HR_MANAGER)
+  @Roles(UserRole.ADMIN, UserRole.SUPERADMIN, UserRole.HR_LEAD, UserRole.MANAGER, UserRole.PAYROLL, UserRole.PRODUCTION_MANAGER, UserRole.HEAD_HR, UserRole.HR_MANAGER, UserRole.RECEPTIONNIST)
   @Render('employee-list')
   async getMedicalService(
     @Req() req,
@@ -543,13 +543,6 @@ export class EmployeeController {
     }
   }
 
-  // @UseGuards(RolesGuard)
-  // @Roles(UserRole.ADMIN, UserRole.SUPERADMIN)
-  // @Post()
-  // create(@Body() createEmployeeDto: CreateEmployeeDto) {
-  //   return this.employeeService.create(createEmployeeDto);
-  // }
-
   @Post('employee-with-balances')
   async find(@Body() body: any) {
     const result = await this.employeeService.getEmployeeWithBalances(body.matricule, body.date);
@@ -588,13 +581,6 @@ export class EmployeeController {
 
     return res.status(200).send(emp);
   }
-
-  // @Post('certificate-request')
-  // certificateRequest(@Body('matricule') matricule: string, @Body('site') site: string, @Body('employee_name') employee_name: String, @Body('employee_classification') classification: String, @Body('employee_job_title') job_post: String, @Body('contract_start_date') contract_start_date: Date, @Body('contract_end_date') DOE: Date, @Body('contrat_type') contrat_type: String) {
-  //   const bd = { matricule: matricule, site: site, classification: classification, job_post: job_post, DOE: DOE, contrat_type: contrat_type }
-  //   console.log("BODY:", bd);
-  //   return bd
-  // }
 
   @Post('synchronize')
   async synchronize() {
@@ -635,8 +621,6 @@ export class EmployeeController {
     return response
   }
 
-  // @UseGuards(RolesGuard)
-  // @Roles(UserRole.ADMIN, UserRole.SUPERADMIN)
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateEmployeeDto: UpdateEmployeeDto) {
     return this.employeeService.update(id, updateEmployeeDto);

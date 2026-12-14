@@ -33,6 +33,16 @@ export class SmiaOstie {
     })
     status: string;
 
+    @Column({
+        default: false,
+    })
+    called: boolean;
+
+    @Column({
+        default: false,
+    })
+    gone: boolean;
+
     @ManyToOne(() => Employee, (employee) => employee.smia_ostie, { eager: true })
     @JoinColumn({ name: 'employee_matricule', referencedColumnName: 'matricule' })
     employee: Employee;
