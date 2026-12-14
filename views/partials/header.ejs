@@ -253,18 +253,17 @@
             const FLASK_API_URL = "<%= FLASK_API_URL %>";
 
             try {
-                // 1. Déconnexion du projet NestJS (port 4000)
-                await fetch('http://localhost:4000/logout', {
-                    method: 'GET',
-                    credentials: 'include'
-                });
-
                 // 2. Déconnexion du projet Flask (port 8000)
                 await fetch(`${FLASK_API_URL}/logout`, {
                     method: 'POST',
                     credentials: 'include'
                 });
 
+                // 1. Déconnexion du projet NestJS (port 4000)
+                await fetch('http://localhost:8000/logout', {
+                    method: 'GET',
+                    credentials: 'include'
+                });
             } catch (error) {
                 console.error("Erreur pendant la déconnexion :", error);
 
